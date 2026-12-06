@@ -2,7 +2,7 @@
 
 Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y mes de publicación (`2026.10.0` es la primera de octubre de 2026). Cada versión está en la página de [versiones](https://github.com/iago-veiga/ha-meteogal/releases).
 
-## Sin publicar
+## 2026.12.0
 
 ### Novedades
 
