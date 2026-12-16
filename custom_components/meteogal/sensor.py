@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
+from functools import partial
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -22,7 +23,7 @@ from homeassistant.const import (
     UnitOfLength,
     UnitOfPrecipitationDepth,
 )
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
@@ -132,37 +133,25 @@ def _add_air_station_sensors(
     station_id: int,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Solo los contaminantes que mide esa estación. Si al arrancar aún no hay
-    medidas, se añaden con las primeras que lleguen."""
+    """Solo los contaminantes que mide esa estación, cada uno con la primera medida
+    válida que llegue (ver `_add_when_measured`)."""
 
-    @callback
-    def add() -> bool:
+    def wanted() -> dict[str, Callable[[], SensorEntity]]:
         data: AirStationData | None = stations.data
         if data is None or station_id not in data.measurements:
-            return False
+            return {}
         measured = data.measurements[station_id].values
-        entities: list[SensorEntity] = [
-            AirStationUpdatedSensor(stations, subentry, station_id)
-        ]
-        entities += [
-            AirPollutantSensor(stations, subentry, station_id, pollutant)
-            for pollutant in POLLUTANTS
-            if pollutant.code in measured
-        ]
-        async_add_entities(entities, config_subentry_id=subentry.subentry_id)
-        return True
+        found: dict[str, Callable[[], SensorEntity]] = {
+            "updated": partial(AirStationUpdatedSensor, stations, subentry, station_id)
+        }
+        for description in POLLUTANTS:
+            if description.code in measured:
+                found[description.key] = partial(
+                    AirPollutantSensor, stations, subentry, station_id, description
+                )
+        return found
 
-    if add():
-        return
-    remove: CALLBACK_TYPE | None = None
-
-    @callback
-    def on_update() -> None:
-        if add() and remove:
-            remove()
-
-    remove = stations.async_add_listener(on_update)
-    stations.config_entry.async_on_unload(remove)
+    _add_when_measured(stations, subentry.subentry_id, async_add_entities, wanted)
 
 
 @callback
@@ -171,40 +160,59 @@ def _add_station_sensors(
     subentry_id: str,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Solo los sensores de lo que mide esa estación. Si al arrancar aún no hay
-    datos, se añaden con la primera lectura."""
+    """Solo los sensores de lo que mide esa estación, cada uno con la primera
+    lectura que lo traiga (ver `_add_when_measured`)."""
 
-    @callback
-    def add() -> bool:
+    def wanted() -> dict[str, Callable[[], SensorEntity]]:
         data: StationData | None = station.data
         if data is None:
-            return False
+            return {}
         # Lo que mide la estación. Sin datos de hoy todavía (justo después de
         # medianoche), los de hoy se deducen de la lectura de 10 minutos.
         keys = sensor_keys(
             set(data.reading.values) if data.reading else set(),
             set(data.day.values) if data.day else set(),
         )
-        entities: list[SensorEntity] = [StationUpdatedSensor(station)]
-        entities += [
-            StationValueSensor(station, description)
-            for description in SENSORS
-            if description.key in keys
-        ]
-        async_add_entities(entities, config_subentry_id=subentry_id)
-        return True
+        found: dict[str, Callable[[], SensorEntity]] = {
+            "updated": partial(StationUpdatedSensor, station)
+        }
+        for description in SENSORS:
+            if description.key in keys:
+                found[description.key] = partial(
+                    StationValueSensor, station, description
+                )
+        return found
 
-    if add():
-        return
-    remove: CALLBACK_TYPE | None = None
+    _add_when_measured(station, subentry_id, async_add_entities, wanted)
+
+
+@callback
+def _add_when_measured(
+    coordinator: StationCoordinator | AirStationCoordinator,
+    subentry_id: str,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    wanted: Callable[[], dict[str, Callable[[], SensorEntity]]],
+) -> None:
+    """Añade cada sensor de una estación la primera vez que aparece su valor, y en
+    cada actualización los que falten.
+
+    No basta con la primera lectura: una medida puede faltar justo entonces (un
+    analizador en mantenimiento o un valor marcado como no válido) y su sensor no
+    se crearía hasta reiniciar. Pasó con PM2,5 y PM10 en A Coruña el 2026-12-15.
+    """
+    added: set[str] = set()
 
     @callback
-    def on_update() -> None:
-        if add() and remove:
-            remove()
+    def add() -> None:
+        new = {key: build for key, build in wanted().items() if key not in added}
+        if new:
+            added.update(new)
+            async_add_entities(
+                [build() for build in new.values()], config_subentry_id=subentry_id
+            )
 
-    remove = station.async_add_listener(on_update)
-    station.config_entry.async_on_unload(remove)
+    add()
+    coordinator.config_entry.async_on_unload(coordinator.async_add_listener(add))
 
 
 class StationEntity(CoordinatorEntity[StationCoordinator]):

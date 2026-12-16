@@ -2,6 +2,12 @@
 
 Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y mes de publicación (`2026.10.0` es la primera de octubre de 2026). Cada versión está en la página de [versiones](https://github.com/iago-veiga/ha-meteogal/releases).
 
+## Sin publicar
+
+### Correcciones
+
+- **Sensores de la estación que no aparecían.** Los sensores de una estación (meteorológica o de calidad del aire) se creaban solo con lo que traía la primera lectura. Si en ese momento faltaba una medida (por ejemplo, PM2,5 y PM10 con el analizador en mantenimiento), su sensor no aparecía hasta reiniciar Home Assistant. Ahora se crea en cuanto llega su primera medida válida.
+
 ## 2026.12.0
 
 ### Novedades

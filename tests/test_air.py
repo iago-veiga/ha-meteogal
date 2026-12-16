@@ -35,7 +35,13 @@ from custom_components.meteogal.api import (
 from custom_components.meteogal.api.chimere import _parse_point
 from custom_components.meteogal.const import DOMAIN
 
-from .api.conftest import AIR_FORECAST, FIXTURES, load, mock_meteogalicia
+from .api.conftest import (
+    AIR_FORECAST,
+    AIR_MEASUREMENTS,
+    FIXTURES,
+    load,
+    mock_meteogalicia,
+)
 
 MADRID = ZoneInfo("Europe/Madrid")
 AIR = "sensor.a_coruna_air_quality"
@@ -331,6 +337,37 @@ async def test_actions_on_the_wrong_sensor(hass: HomeAssistant, aioclient_mock) 
             return_response=True,
         )
     assert err.value.translation_key == "not_warning_level"
+
+
+async def test_pollutant_added_when_it_arrives(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    """Un contaminante que no llega en la primera lectura (PM en mantenimiento) se
+    añade cuando llega, sin reiniciar. Pasó en A Coruña el 2026-12-15."""
+    data = load("caire_jsonDatosActualesEstacion_14.json")
+    for measure in data["datosEstacion"][0]["parametros"]:
+        if measure["parametro"] in ("PM10", "PM25"):
+            measure["flag"] = "M"
+    aioclient_mock.get(AIR_MEASUREMENTS, json=data)  # gana a la de mock_meteogalicia
+    entry = await setup(hass, aioclient_mock)
+
+    assert hass.states.get("sensor.a_coruna_pm10") is None
+    assert hass.states.get("sensor.a_coruna_pm2_5") is None
+    assert hass.states.get("sensor.a_coruna_ozone").state == "36.0"
+
+    aioclient_mock.clear_requests()
+    mock_meteogalicia(aioclient_mock)
+    mock_meteogalicia(aioclient_mock, concello=15030)
+    await entry.runtime_data.air_stations.async_refresh()
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.a_coruna_pm10").state == "18.0"
+    assert hass.states.get("sensor.a_coruna_pm2_5").state == "10.0"
+    # Los que ya estaban no se duplican.
+    assert len(hass.states.async_entity_ids("sensor")) == len(
+        set(hass.states.async_entity_ids("sensor"))
+    )
+    assert hass.states.get("sensor.a_coruna_ozone").state == "36.0"
 
 
 async def test_air_station_position(hass: HomeAssistant, aioclient_mock) -> None:
