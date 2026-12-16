@@ -133,14 +133,18 @@ def _add_air_station_sensors(
     station_id: int,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Solo los contaminantes que mide esa estación, cada uno con la primera medida
-    válida que llegue (ver `_add_when_measured`)."""
+    """Solo los contaminantes que mide esa estación. Uno en mantenimiento se crea
+    igual y queda en «desconocido»; uno que aparece más tarde se añade entonces
+    (ver `_add_when_measured`)."""
 
     def wanted() -> dict[str, Callable[[], SensorEntity]]:
         data: AirStationData | None = stations.data
         if data is None or station_id not in data.measurements:
             return {}
-        measured = data.measurements[station_id].values
+        # Lo que mide la estación, aunque ahora esté en mantenimiento: así el
+        # sensor existe (en «desconocido») y no desaparece al reiniciar.
+        measurements = data.measurements[station_id]
+        measured = measurements.channels | measurements.values.keys()
         found: dict[str, Callable[[], SensorEntity]] = {
             "updated": partial(AirStationUpdatedSensor, stations, subentry, station_id)
         }

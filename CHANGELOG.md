@@ -6,7 +6,7 @@ Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y m
 
 ### Correcciones
 
-- **Sensores de la estación que no aparecían.** Los sensores de una estación (meteorológica o de calidad del aire) se creaban solo con lo que traía la primera lectura. Si en ese momento faltaba una medida (por ejemplo, PM2,5 y PM10 con el analizador en mantenimiento), su sensor no aparecía hasta reiniciar Home Assistant. Ahora se crea en cuanto llega su primera medida válida.
+- **Sensores de la estación que no aparecían.** Los sensores de una estación (meteorológica o de calidad del aire) se creaban solo con lo que traía la primera lectura. Si en ese momento un contaminante estaba en mantenimiento (pasa a menudo con PM2,5, PM10 y ozono), su sensor no aparecía hasta reiniciar Home Assistant con la estación ya bien. Ahora el sensor existe siempre que la estación mida ese contaminante, en «desconocido» mientras está en mantenimiento, y los que aparezcan más tarde se añaden sin reiniciar.
 
 ## 2026.12.0
 
