@@ -119,6 +119,7 @@ def marine_warnings(texts: Iterable[WarningText], zone: int) -> list[WeatherWarn
             end=text.end,
             description=text.comment or None,
             zone=text.zone_name or None,
+            event=text.type_name or None,
         )
     return list(found.values())
 
@@ -141,6 +142,7 @@ def describe(
     los tramos iguales dicen lo mismo. Sin tramo, el aviso queda sin comentario.
     """
     rank = {zone: n for n, zone in enumerate(zones)}
+    names = {t.type_id: t.type_name for t in texts if t.type_name}
     result = []
     for warning in warnings:
         same = [
@@ -164,6 +166,8 @@ def describe(
             match = same[0]
         if match:
             warning = replace(warning, description=match.comment, zone=match.zone_name)
+        if warning.type_id in names:
+            warning = replace(warning, event=names[warning.type_id])
         result.append(warning)
     return result
 
@@ -214,9 +218,12 @@ def main_warning_attributes(warnings: list[WeatherWarning]) -> dict[str, Any]:
 
 
 def warning_details(warning: WeatherWarning, now: datetime) -> dict[str, Any]:
-    """Un aviso tal como lo devuelve la acción `meteogal.get_warnings`."""
+    """Un aviso tal como lo devuelve la acción `meteogal.get_warnings`. `event` es
+    el nombre del tipo según MeteoGalicia, para quien no traduce `type` (tarjetas
+    de avisos); no va en los atributos, que traduce la interfaz."""
     return {
         **main_warning_attributes([warning]),
+        "event": warning.event,
         "active": warning.start <= now < warning.end,
     }
 

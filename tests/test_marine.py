@@ -58,6 +58,7 @@ def test_marine_warnings() -> None:
     assert (warning.start, warning.end) == (at(17, 15), at(18, 0))
     assert warning.description == "Vientos del sudoeste con intervalos de fuerza 7."
     assert warning.zone == "Costa da Morte (mar)"
+    assert warning.event == "Viento en el mar"
     (rias_baixas,) = marine_warnings(texts, 400)
     assert rias_baixas.start == at(17, 18)
 
@@ -68,6 +69,7 @@ def test_marine_warning_ids() -> None:
     es = marine_warnings(_parse_warning_texts(rss("es")), COSTA_DA_MORTE)[0]
     gl = marine_warnings(_parse_warning_texts(rss("gl")), COSTA_DA_MORTE)[0]
     assert es.description != gl.description
+    assert gl.event == "Vento no mar"
     assert es.id == gl.id
     (noroeste,) = marine_warnings(_parse_warning_texts(rss()), 338)
     assert (noroeste.start, noroeste.end) == (es.start, es.end)

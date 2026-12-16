@@ -183,6 +183,8 @@ async def test_get_warnings_action(hass: HomeAssistant) -> None:
                     "warning_id": 815130500,
                     "description": None,
                     "zone": None,
+                    # Del RSS, aunque el tramo (de otro día) no case.
+                    "event": "Racha máxima de viento",
                     "active": True,
                 },
                 {
@@ -193,6 +195,7 @@ async def test_get_warnings_action(hass: HomeAssistant) -> None:
                     "warning_id": 1360271719,
                     "description": None,
                     "zone": None,
+                    "event": "Precipitación 12 horas",
                     "active": True,
                 },
             ]
@@ -320,6 +323,7 @@ def test_parse_warning_texts() -> None:
     assert rain.start == at(29, 18)
     assert rain.end == at(29, 21)
     assert rain.comment == "Lluvia de más de 30 litros/m2 en una hora."
+    assert rain.type_name == "Precipitación 1 hora"
 
 
 def test_zones_of_a_concello() -> None:

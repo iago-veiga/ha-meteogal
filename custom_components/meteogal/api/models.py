@@ -165,6 +165,9 @@ class WeatherWarning:
     # que lo asigna, sacados del RSS de avisos (docs/avisos.md). None si no está.
     description: str | None = None
     zone: str | None = None
+    # Nombre del tipo de aviso que usa MeteoGalicia en el RSS («Vento no mar»), en
+    # el idioma del RSS. None si el RSS no trae ese tipo.
+    event: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +182,8 @@ class WarningText:
     start: datetime
     end: datetime
     comment: str
+    # Nombre del tipo en el RSS («Racha máxima de viento»).
+    type_name: str = ""
 
 
 @dataclass(frozen=True, slots=True)
