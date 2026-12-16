@@ -526,6 +526,7 @@ La clave de MeteoSIX se guarda en la configuración de Home Assistant, como cual
 |---|---|---|
 | No aparecen los sensores de viento o de presión de la estación | Solo se crean los de lo que mide tu estación, y muchas no miden viento ni presión | Reconfigura la ubicación (**Cambiar ubicación**) y elige otra: la lista indica «sin viento» o «sin presión» |
 | Los sensores de la estación están en «Desconocido» | La última lectura tiene más de 1 hora: la estación ha dejado de enviar | Espera. Si pasa de un día, aparecerá un aviso en **Reparaciones** para elegir otra |
+| Un contaminante (PM2,5, PM10, ozono…) está en «Desconocido» y los demás tienen valor | Ese analizador de la estación de aire está en mantenimiento | Espera: vuelve a tener valor en cuanto la estación lo mide otra vez |
 | La máxima y la mínima de hoy están en «Desconocido» justo después de medianoche | Aún no ha acabado ninguna hora del día | Nada: se rellenan al acabar la primera hora |
 | No tengo «Lluvia esta hora» ni «Próxima lluvia» | Necesitan la clave de MeteoSIX | [Añade la clave](#clave-de-meteosix-opcional) |
 | «Autenticación caducada para MeteoGal» en Ajustes | MeteoSIX ya no acepta tu clave | [Cambia la clave o quítala](#si-la-clave-deja-de-valer) |

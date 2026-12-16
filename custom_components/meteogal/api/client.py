@@ -499,6 +499,8 @@ def _parse_warning_texts(text: str) -> list[WarningText]:
 
 # Marcas de las medidas de aire que no valen: canal desactivado y mantenimiento.
 AIR_INVALID_FLAGS = frozenset({"D", "M"})
+# Canal desactivado: la estación no mide ese contaminante.
+AIR_DISABLED_FLAG = "D"
 
 
 def _air_index(raw: Any) -> float | None:
@@ -550,6 +552,11 @@ def _parse_air_measurements(data: Any) -> AirMeasurements | None:
         station_id=int(item["idEstacion"]),
         time=max((_local_datetime(m["fecha"]) for m in valid), default=None),
         values={m["parametro"]: float(m["valor"]) for m in valid},
+        channels=frozenset(
+            m["parametro"]
+            for m in item["parametros"]
+            if m.get("flag") != AIR_DISABLED_FLAG
+        ),
     )
 
 

@@ -35,7 +35,13 @@ from custom_components.meteogal.api import (
 from custom_components.meteogal.api.chimere import _parse_point
 from custom_components.meteogal.const import DOMAIN
 
-from .api.conftest import AIR_FORECAST, FIXTURES, load, mock_meteogalicia
+from .api.conftest import (
+    AIR_FORECAST,
+    AIR_MEASUREMENTS,
+    FIXTURES,
+    load,
+    mock_meteogalicia,
+)
 
 MADRID = ZoneInfo("Europe/Madrid")
 AIR = "sensor.a_coruna_air_quality"
@@ -196,6 +202,9 @@ def test_measurement_flags() -> None:
     assert "SO2" not in measurements.values
     assert "NO" not in measurements.values
     assert measurements.values["NO2"] == 20.0
+    # En mantenimiento sigue siendo un canal de la estación; desactivado, no.
+    assert "SO2" in measurements.channels
+    assert "NO" not in measurements.channels
 
 
 # --- En HA ---
@@ -331,6 +340,61 @@ async def test_actions_on_the_wrong_sensor(hass: HomeAssistant, aioclient_mock) 
             return_response=True,
         )
     assert err.value.translation_key == "not_warning_level"
+
+
+async def test_pollutant_in_maintenance(hass: HomeAssistant, aioclient_mock) -> None:
+    """Un contaminante en mantenimiento (`M`) tiene sensor, en «desconocido», y
+    toma valor cuando vuelve. Pasó en A Coruña el 2026-12-16: O₃, PM10 y PM2,5
+    en mantenimiento al arrancar se quedaban sin sensor hasta reiniciar."""
+    data = load("caire_jsonDatosActualesEstacion_14.json")
+    for measure in data["datosEstacion"][0]["parametros"]:
+        if measure["parametro"] in ("PM10", "PM25", "O3"):
+            measure["flag"] = "M"
+    aioclient_mock.get(AIR_MEASUREMENTS, json=data)  # gana a la de mock_meteogalicia
+    entry = await setup(hass, aioclient_mock)
+
+    assert hass.states.get("sensor.a_coruna_pm10").state == "unknown"
+    assert hass.states.get("sensor.a_coruna_pm2_5").state == "unknown"
+    assert hass.states.get("sensor.a_coruna_ozone").state == "unknown"
+    assert hass.states.get("sensor.a_coruna_nitrogen_dioxide").state == "20.0"
+
+    aioclient_mock.clear_requests()
+    mock_meteogalicia(aioclient_mock)
+    mock_meteogalicia(aioclient_mock, concello=15030)
+    await entry.runtime_data.air_stations.async_refresh()
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.a_coruna_pm10").state == "18.0"
+    assert hass.states.get("sensor.a_coruna_pm2_5").state == "10.0"
+    assert hass.states.get("sensor.a_coruna_ozone").state == "36.0"
+
+
+async def test_pollutant_added_when_it_arrives(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    """Un contaminante que no venía en la primera lectura (canal desactivado,
+    `D`) se añade cuando llega, sin reiniciar y sin duplicar los demás."""
+    data = load("caire_jsonDatosActualesEstacion_14.json")
+    for measure in data["datosEstacion"][0]["parametros"]:
+        if measure["parametro"] == "PM25":
+            measure["flag"] = "D"
+    aioclient_mock.get(AIR_MEASUREMENTS, json=data)
+    entry = await setup(hass, aioclient_mock)
+    assert hass.states.get("sensor.a_coruna_pm2_5") is None
+    registry = er.async_get(hass)
+    before = len(er.async_entries_for_config_entry(registry, entry.entry_id))
+
+    aioclient_mock.clear_requests()
+    mock_meteogalicia(aioclient_mock)
+    mock_meteogalicia(aioclient_mock, concello=15030)
+    for _ in range(2):  # la segunda no debe añadir nada
+        await entry.runtime_data.air_stations.async_refresh()
+        await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.a_coruna_pm2_5").state == "10.0"
+    after = er.async_entries_for_config_entry(registry, entry.entry_id)
+    assert len(after) == before + 1
+    assert len({e.unique_id for e in after}) == len(after)
 
 
 async def test_air_station_position(hass: HomeAssistant, aioclient_mock) -> None:

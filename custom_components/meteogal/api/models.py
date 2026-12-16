@@ -304,9 +304,11 @@ class AirMeasurements:
     `values`: por contaminante de la API (`PM25`, `NO2`, `CO`…), solo las medidas
     con dato y sin marca de canal desactivado (`D`) o equipo en mantenimiento
     (`M`). CO en mg/m³; el resto, en µg/m³. `time`: hora local de la medida más
-    reciente.
+    reciente. `channels`: lo que mide la estación, aunque ahora no haya dato
+    válido (todo menos los canales desactivados, `D`).
     """
 
     station_id: int
     time: datetime | None
     values: dict[str, float]
+    channels: frozenset[str] = frozenset()
