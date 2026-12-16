@@ -17,7 +17,7 @@ Cada medida trae un código de validación: se aceptan **0** (sin validar, lo m�
 
 ## Sensores
 
-Solo se crean los de los códigos que la estación manda en su primera lectura (si al arrancar no hay datos, se crean con la primera que llegue). Catálogo en `station.py`:
+Solo se crean los de los códigos que manda la estación. Cada sensor aparece con la primera lectura que trae su medida: si una falta al arrancar (o no hay datos), su sensor se añade cuando llega, sin reiniciar Home Assistant. Catálogo en `station.py`:
 
 | Clave | Código | Lectura | Unidad | Por defecto |
 |---|---|---|---|---|

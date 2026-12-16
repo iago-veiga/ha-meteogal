@@ -199,6 +199,49 @@ async def test_no_camera(hass: HomeAssistant) -> None:
     assert hass.states.get("image.a_coruna_camera") is None
 
 
+async def test_station_sensor_added_when_it_arrives(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    """Una medida que falta en la primera lectura (temperatura del agua no válida)
+    tiene su sensor en cuanto llega, sin reiniciar, y sin duplicar los demás."""
+    reading = load("ultimos10minEstacionsMeteo_14000.json")
+    for item in reading["listUltimos10min"][0]["listaMedidas"]:
+        if item["codigoParametro"] == "TSA_AVG_-1m":
+            item["lnCodigoValidacion"] = 3  # no válida
+    day = load("datosDiariosEstacionsMeteo_14000.json")
+    for station_day in day["listDatosDiarios"]:
+        for station in station_day["listaEstacions"]:
+            station["listaMedidas"] = [
+                m
+                for m in station["listaMedidas"]
+                if not m["codigoParametro"].startswith("TSA_")
+            ]
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_NOW, json=reading)
+    aioclient_mock.get(STATION_DAY, json=day)
+    mock_meteogalicia(aioclient_mock)
+    mock_meteogalicia(aioclient_mock, concello=15030)
+    entry = await setup(hass)
+
+    registry = er.async_get(hass)
+    assert registry.async_get(PREFIX + "water_temperature") is None
+    assert state(hass, "temperature") == "17.03"
+    before = len(er.async_entries_for_config_entry(registry, entry.entry_id))
+
+    aioclient_mock.clear_requests()
+    mock_meteogalicia(aioclient_mock)
+    mock_meteogalicia(aioclient_mock, concello=15030)
+    (coordinator,) = entry.runtime_data.stations.values()
+    for _ in range(2):  # la segunda no debe añadir nada
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    assert state(hass, "water_temperature") == "17.062"
+    after = er.async_entries_for_config_entry(registry, entry.entry_id)
+    assert len(after) == before + 1
+    assert len({e.unique_id for e in after}) == len(after)
+
+
 @pytest.mark.freeze_time("2026-09-27T22:03:00+00:00")
 async def test_after_midnight_without_today_data(
     hass: HomeAssistant, aioclient_mock

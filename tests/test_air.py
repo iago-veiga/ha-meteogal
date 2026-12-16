@@ -381,16 +381,20 @@ async def test_pollutant_added_when_it_arrives(
     aioclient_mock.get(AIR_MEASUREMENTS, json=data)
     entry = await setup(hass, aioclient_mock)
     assert hass.states.get("sensor.a_coruna_pm2_5") is None
-    before = len(hass.states.async_entity_ids("sensor"))
+    registry = er.async_get(hass)
+    before = len(er.async_entries_for_config_entry(registry, entry.entry_id))
 
     aioclient_mock.clear_requests()
     mock_meteogalicia(aioclient_mock)
     mock_meteogalicia(aioclient_mock, concello=15030)
-    await entry.runtime_data.air_stations.async_refresh()
-    await hass.async_block_till_done()
+    for _ in range(2):  # la segunda no debe añadir nada
+        await entry.runtime_data.air_stations.async_refresh()
+        await hass.async_block_till_done()
 
     assert hass.states.get("sensor.a_coruna_pm2_5").state == "10.0"
-    assert len(hass.states.async_entity_ids("sensor")) == before + 1
+    after = er.async_entries_for_config_entry(registry, entry.entry_id)
+    assert len(after) == before + 1
+    assert len({e.unique_id for e in after}) == len(after)
 
 
 async def test_air_station_position(hass: HomeAssistant, aioclient_mock) -> None:
