@@ -53,6 +53,7 @@ from .const import (
     CONF_RADAR_HOURS,
     CONF_RADAR_ZOOM,
     CONF_STATION_ID,
+    CONF_ZONE_ID,
     DEFAULT_RADAR_HOURS,
     DEFAULT_RADAR_ZOOM,
     DOMAIN,
@@ -70,7 +71,7 @@ from .radar import (
 )
 from .repairs import async_check_air_station, async_check_station
 from .station import MAX_AGE, SUMS, evening, local_day
-from .warnings import concello_zones, describe, load_zones
+from .warnings import concello_zones, describe, load_zones, marine_warnings
 
 if TYPE_CHECKING:
     from . import MeteoGalConfigEntry
@@ -191,6 +192,57 @@ class LocationCoordinator(TimestampDataUpdateCoordinator[LocationData]):
         if not isinstance(err, MeteoGalError):
             raise err
         _LOGGER.debug("Sin %s para %s: %s", what, self.concello_id, err)
+
+
+@dataclass(frozen=True, slots=True)
+class MarineData:
+    """Los avisos de una zona marítima."""
+
+    warnings: list[WeatherWarning]
+
+
+class MarineCoordinator(TimestampDataUpdateCoordinator[MarineData]):
+    """Avisos de una zona marítima, del RSS de avisos (docs/avisos.md).
+
+    MeteoGalicia no asigna a ningún concello los avisos de viento en el mar y de
+    olas: solo están en el RSS, por zona marítima.
+    """
+
+    config_entry: MeteoGalConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: MeteoGalConfigEntry,
+        subentry: ConfigSubentry,
+        client: MeteoGalClient,
+    ) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} {subentry.title}",
+            update_interval=UPDATE_INTERVAL,
+        )
+        self.subentry = subentry
+        self.zone_id: int = subentry.data[CONF_ZONE_ID]
+        self._client = client
+        # Como en las ubicaciones: el comentario en gallego o en castellano.
+        self._locale = "gl" if hass.config.language.startswith("gl") else "es"
+
+    async def _async_update_data(self) -> MarineData:
+        try:
+            texts = await self._client.get_warning_texts(self._locale)
+        except MeteoGalError as err:
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="warnings_update_failed",
+                translation_placeholders={
+                    "location": self.subentry.title,
+                    "error": str(err),
+                },
+            ) from err
+        return MarineData(warnings=marine_warnings(texts, self.zone_id))
 
 
 class MeteoSixCoordinator(

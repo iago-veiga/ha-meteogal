@@ -13,6 +13,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 from typing import Any, Final
+import zlib
 
 from .api import WarningText, WeatherWarning
 
@@ -43,6 +44,31 @@ GALICIA_ZONE: Final = 320
 MARINE_TYPES: Final = frozenset({9, 10})
 
 ZONES_FILE: Final = Path(__file__).parent / "data" / "zonas_avisos.json"
+MARINE_FILE: Final = Path(__file__).parent / "data" / "zonas_mar.json"
+
+# Zonas marítimas de los avisos (franja de 20 millas): se configuran como una
+# ubicación más (docs/avisos.md, «Avisos de mar»). El nombre es el de MeteoGalicia,
+# igual en gallego y en castellano.
+MARINE_ZONES: Final = {
+    337: "Mariña luguesa",
+    338: "Coruña Noroeste",
+    401: "Costa da Morte",
+    400: "Rías Baixas",
+}
+# Zonas del RSS que incluyen cada zona marítima, aunque sea en parte: la propia, su
+# zona mar+costa y las del catálogo que la abarcan (Litoral A Coruña, Litoral
+# galego y las anteriores a las Rías Baixas y la Costa da Morte). Hoy MeteoGalicia
+# solo usa las cuatro de mar; las demás están por si vuelven. Un aviso de una zona
+# más amplia se da por bueno en toda ella: mejor de más que de menos.
+_WIDER_ZONES: Final = {
+    337: (341, 346, 348),
+    338: (342, 345, 346, 347, 348),
+    401: (403, 339, 343, 345, 346, 347, 348),
+    400: (402, 339, 340, 343, 344, 345, 346, 347, 348),
+}
+MARINE_RSS_ZONES: Final = {
+    zone: frozenset({zone, *wider}) for zone, wider in _WIDER_ZONES.items()
+}
 
 
 def load_zones() -> dict[int, tuple[int, int]]:
@@ -50,6 +76,44 @@ def load_zones() -> dict[int, tuple[int, int]]:
     executor). Generado con scripts/generate_warning_zones.py."""
     data = json.loads(ZONES_FILE.read_text(encoding="utf-8"))
     return {int(code): (own, group) for code, (own, group) in data["zones"].items()}
+
+
+def load_marine_zones() -> dict[int, list[int]]:
+    """Por código INE, las zonas marítimas que toca el concello (bloquea: en el
+    executor). Solo para sugerir la zona; generado con
+    scripts/generate_marine_zones.py."""
+    data = json.loads(MARINE_FILE.read_text(encoding="utf-8"))
+    return {int(code): zones for code, zones in data["concellos"].items()}
+
+
+def marine_warnings(texts: Iterable[WarningText], zone: int) -> list[WeatherWarning]:
+    """Los avisos de una zona marítima, sacados de los tramos del RSS.
+
+    Un tramo repetido en varias zonas que la incluyen (la de mar y la mar+costa) es
+    un solo aviso: se queda el de la zona más concreta. El id sale del tipo, el
+    nivel y las horas, así que no cambia entre descargas.
+    """
+    zones = MARINE_RSS_ZONES[zone]
+    found: dict[tuple[int, int, datetime, datetime], WeatherWarning] = {}
+    for text in sorted(texts, key=lambda t: t.zone_id != zone):
+        if text.zone_id not in zones or text.level not in LEVELS:
+            continue
+        key = (text.type_id, text.level, text.start, text.end)
+        if key in found:
+            continue
+        found[key] = WeatherWarning(
+            id=zlib.crc32(
+                f"{zone}|{text.type_id}|{text.level}|{text.start.isoformat()}"
+                f"|{text.end.isoformat()}".encode()
+            ),
+            type_id=text.type_id,
+            level=text.level,
+            start=text.start,
+            end=text.end,
+            description=text.comment or None,
+            zone=text.zone_name or None,
+        )
+    return list(found.values())
 
 
 def concello_zones(concello_id: int, zones: dict[int, tuple[int, int]]) -> list[int]:

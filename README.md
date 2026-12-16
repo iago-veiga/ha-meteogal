@@ -121,6 +121,7 @@ Para añadir más ubicaciones o cambiar una, entra en la integración y usa **A�
 | Ubicación | Cámara | Cámaras de la más cercana a la más lejana, o ninguna | La de la estación, si tiene |
 | Ubicación | Estación de calidad del aire | Estaciones de la más cercana a la más lejana, con su tipo, o ninguna | La más cercana si está a menos de 10 km; si no, ninguna |
 | Ubicación | Usar la estación para la calidad del aire actual | Sí / No | Sí |
+| **Añadir zona marítima** | Zona | Mariña luguesa, Coruña Noroeste, Costa da Morte o Rías Baixas | La que baña alguna de tus ubicaciones |
 | Entrada MeteoGal → **Configurar** | Periodo de la animación del radar | 1, 2, 3 o 6 horas | 2 horas |
 | Entrada MeteoGal → **Configurar** | Encuadre del radar | 50 km, 100 km, toda Galicia | 100 km |
 | Entrada MeteoGal → **Reconfigurar** | Clave de MeteoSIX | Clave o vacío | Sin clave |
@@ -185,7 +186,7 @@ La racha prevista con 24–47 horas de antelación tiene un error medio de 8 km/
 
 ## Avisos
 
-Avisos de MeteoGalicia para el concello: temperatura máxima y mínima, lluvia en 1 y 12 horas, niebla, nieve, tormenta, racha máxima de viento y, en los concellos de la costa, **viento en el mar y olas**. Hasta pasado mañana.
+Avisos de MeteoGalicia para el concello: temperatura máxima y mínima, lluvia en 1 y 12 horas, niebla, nieve, tormenta y racha máxima de viento. Hasta pasado mañana. Los de **viento en el mar y olas** van aparte, por [zona marítima](#avisos-de-mar).
 
 | Entidad | Estado | Atributos |
 |---|---|---|
@@ -198,6 +199,10 @@ Avisos de MeteoGalicia para el concello: temperatura máxima y mínima, lluvia e
 - Para ver **todos** los avisos, usa la acción **`meteogal.get_warnings`** sobre el sensor de nivel (ver [ejemplos](#ejemplos)).
 
 Detalle en [docs/avisos.md](docs/avisos.md).
+
+### Avisos de mar
+
+MeteoGalicia no asigna los avisos de viento en el mar y de olas a ningún concello: los da por zona marítima (Mariña luguesa, Coruña Noroeste, Costa da Morte y Rías Baixas). Si te interesan, entra en la integración y usa **Añadir zona marítima**; si tienes una ubicación en la costa, viene elegida la zona que la baña. Cada zona es un dispositivo, «Costa da Morte (mar)», con los mismos sensores de avisos que una ubicación (`sensor.costa_da_morte_mar_nivel_de_aviso`…) y la acción `meteogal.get_warnings`. No cambia el nivel de aviso de tus ubicaciones. [Detalle](docs/avisos.md#avisos-de-mar).
 
 ## Radar
 

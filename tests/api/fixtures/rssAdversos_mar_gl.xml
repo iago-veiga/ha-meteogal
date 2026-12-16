@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:adversos="adversos" version="2.0">
+  <channel>
+    <title>Avisos</title>
+    <link>https://www.meteogalicia.gal/web/predicion/avisos/0</link>
+    <description>Boletín de tempo meteorolóxico con avisos</description>
+    <item>
+      <title>Aviso de nivel máximo amarelo de Precipitación 12 horas</title>
+      <link>https://www.meteogalicia.gal/web/predicion/avisos/0</link>
+      <description>Aviso de nivel máximo amarelo de Precipitación 12 horas. Resumo por zonas: &lt;br/&gt;&lt;ul&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Pontevedra (provincia)&lt;/font&gt;&lt;br/&gt;Desde as 12h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Chuvias persistentes na segunda metade do día.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Oeste de A Coruña&lt;/font&gt;&lt;br/&gt;Desde as 12h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Chuvias persistentes na segunda metade do día.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Suroeste de A Coruña&lt;/font&gt;&lt;br/&gt;Desde as 12h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Chuvias persistentes na segunda metade do día.&lt;br/&gt;&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Wed, 16 Dec 2026 07:23:06 GMT</pubDate>
+      <guid>https://www.meteogalicia.gal/web/predicion/avisos/0</guid>
+      <dc:date>2026-12-16T07:23:06Z</dc:date>
+      <adversos:TipoAlerta nome="Precipitación 12 horas" idtipoalerta="4" nivelMax="1">
+        <zona nome="Pontevedra (provincia)" id="319">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 12:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias persistentes na segunda metade do día.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Oeste de A Coruña" id="322">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 12:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias persistentes na segunda metade do día.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Suroeste de A Coruña" id="324">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 12:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias persistentes na segunda metade do día.</comentario>
+          </tramo>
+        </zona>
+      </adversos:TipoAlerta>
+    </item>
+    <item>
+      <title>Aviso de nivel máximo amarelo de Precipitación 1 hora</title>
+      <link>https://www.meteogalicia.gal/web/predicion/avisos/0</link>
+      <description>Aviso de nivel máximo amarelo de Precipitación 1 hora. Resumo por zonas: &lt;br/&gt;&lt;ul&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Pontevedra (provincia)&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Chuvias que localmente poden superar os 15 l/m2 nunha hora.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Oeste de A Coruña&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Chuvias que localmente poden superar os 15 l/m2 nunha hora.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Suroeste de A Coruña&lt;/font&gt;&lt;br/&gt;Desde as 09h. do día 16/12/2026 ata as 12h. do día 16/12/2026&lt;br/&gt;Comentario:Chuvias localmente intensas.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Suroeste de A Coruña&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Chuvias que localmente poden superar os 15 l/m2 nunha hora.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Litoral Pontevedra&lt;/font&gt;&lt;br/&gt;Desde as 09h. do día 16/12/2026 ata as 12h. do día 16/12/2026&lt;br/&gt;Comentario:Chuvias localmente intensas.&lt;br/&gt;&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Wed, 16 Dec 2026 07:23:06 GMT</pubDate>
+      <guid>https://www.meteogalicia.gal/web/predicion/avisos/0</guid>
+      <dc:date>2026-12-16T07:23:06Z</dc:date>
+      <adversos:TipoAlerta nome="Precipitación 1 hora" idtipoalerta="3" nivelMax="1">
+        <zona nome="Pontevedra (provincia)" id="319">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias que localmente poden superar os 15 l/m2 nunha hora.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Oeste de A Coruña" id="322">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias que localmente poden superar os 15 l/m2 nunha hora.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Suroeste de A Coruña" id="324">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">16/12/2026 09:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">16/12/2026 12:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias localmente intensas.</comentario>
+          </tramo>
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias que localmente poden superar os 15 l/m2 nunha hora.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Litoral Pontevedra" id="334">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">16/12/2026 09:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">16/12/2026 12:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Chuvias localmente intensas.</comentario>
+          </tramo>
+        </zona>
+      </adversos:TipoAlerta>
+    </item>
+    <item>
+      <title>Aviso de nivel máximo amarelo de Refacho máximo de vento</title>
+      <link>https://www.meteogalicia.gal/web/predicion/avisos/0</link>
+      <description>Aviso de nivel máximo amarelo de Refacho máximo de vento. Resumo por zonas: &lt;br/&gt;&lt;ul&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Noroeste de A Coruña&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 21h. do día 17/12/2026&lt;br/&gt;Comentario:Refachos superiores aos 80 km/h&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;A Mariña&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Refachos superiores aos 80 km/h&lt;br/&gt;&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Wed, 16 Dec 2026 07:23:06 GMT</pubDate>
+      <guid>https://www.meteogalicia.gal/web/predicion/avisos/0</guid>
+      <dc:date>2026-12-16T07:23:06Z</dc:date>
+      <adversos:TipoAlerta nome="Refacho máximo de vento" idtipoalerta="8" nivelMax="1">
+        <zona nome="Noroeste de A Coruña" id="321">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">17/12/2026 21:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Refachos superiores aos 80 km/h</comentario>
+          </tramo>
+        </zona>
+        <zona nome="A Mariña" id="325">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Refachos superiores aos 80 km/h</comentario>
+          </tramo>
+        </zona>
+      </adversos:TipoAlerta>
+    </item>
+    <item>
+      <title>Aviso de nivel máximo amarelo de Vento no mar</title>
+      <link>https://www.meteogalicia.gal/web/predicion/avisos/0</link>
+      <description>Aviso de nivel máximo amarelo de Vento no mar. Resumo por zonas: &lt;br/&gt;&lt;ul&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Mariña luguesa (mar)&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Ventos do suroeste con intervalos de forza 7.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Coruña Noroeste (mar)&lt;/font&gt;&lt;br/&gt;Desde as 15h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Ventos do suroeste con intervalos de forza 7.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Rías Baixas (mar)&lt;/font&gt;&lt;br/&gt;Desde as 18h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Ventos do suroeste con intervalos de forza 7.&lt;br/&gt;&lt;/li&gt;&lt;li&gt;&lt;font  color=' "#E0D700"'&gt;Costa da Morte (mar)&lt;/font&gt;&lt;br/&gt;Desde as 15h. do día 17/12/2026 ata as 00h. do día 18/12/2026&lt;br/&gt;Comentario:Ventos do suroeste con intervalos de forza 7.&lt;br/&gt;&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Wed, 16 Dec 2026 07:23:06 GMT</pubDate>
+      <guid>https://www.meteogalicia.gal/web/predicion/avisos/0</guid>
+      <dc:date>2026-12-16T07:23:06Z</dc:date>
+      <adversos:TipoAlerta nome="Vento no mar" idtipoalerta="9" nivelMax="1">
+        <zona nome="Mariña luguesa (mar)" id="337">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Ventos do suroeste con intervalos de forza 7.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Coruña Noroeste (mar)" id="338">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 15:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Ventos do suroeste con intervalos de forza 7.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Rías Baixas (mar)" id="400">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 18:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Ventos do suroeste con intervalos de forza 7.</comentario>
+          </tramo>
+        </zona>
+        <zona nome="Costa da Morte (mar)" id="401">
+          <tramo>
+            <dataIni descricion="Data e hora de inicio">17/12/2026 15:00</dataIni>
+            <dataFin descricion="Data e hora de finalización">18/12/2026 00:00</dataFin>
+            <nivel descricion="Nivel de alerta">1</nivel>
+            <comentario>Ventos do suroeste con intervalos de forza 7.</comentario>
+          </tramo>
+        </zona>
+      </adversos:TipoAlerta>
+    </item>
+  </channel>
+</rss>
+

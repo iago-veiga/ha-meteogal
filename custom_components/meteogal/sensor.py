@@ -1,4 +1,5 @@
-"""Sensores por ubicación: avisos (sin clave) y lluvia y cota de nieve (MeteoSIX)."""
+"""Sensores por ubicación: avisos (sin clave) y lluvia y cota de nieve (MeteoSIX).
+Las zonas marítimas solo tienen los de avisos."""
 
 from __future__ import annotations
 
@@ -43,7 +44,6 @@ from .const import ATTRIBUTION, CONF_AIR_STATION_ID
 from .coordinator import (
     AirStationCoordinator,
     AirStationData,
-    LocationCoordinator,
     StationCoordinator,
     StationData,
 )
@@ -52,6 +52,7 @@ from .entity import (
     AirEntity,
     EnumActions,
     MeteoSixEntity,
+    WarningsCoordinator,
     WarningsEntity,
     location_device,
     rain,
@@ -100,6 +101,17 @@ async def async_setup_entry(
                 SnowLevelSensor(meteosix, subentry, "snow_level"),
             ]
         async_add_entities(entities, config_subentry_id=subentry_id)
+
+    for subentry_id, marine in entry.runtime_data.marine.items():
+        async_add_entities(
+            [
+                WarningLevelSensor(marine, "warning_level", active),
+                WarningLevelSensor(marine, "upcoming_warning_level", upcoming),
+                WarningCountSensor(marine, "active_warnings", active),
+                WarningCountSensor(marine, "upcoming_warnings", upcoming),
+            ],
+            config_subentry_id=subentry_id,
+        )
 
     for subentry_id, station in entry.runtime_data.stations.items():
         _add_station_sensors(station, subentry_id, async_add_entities)
@@ -327,14 +339,14 @@ class WarningLevelSensor(WarningsEntity, EnumActions, SensorEntity):
     _unrecorded_attributes = frozenset({MATCH_ALL})
 
     def __init__(
-        self, coordinator: LocationCoordinator, key: str, select: WarningSelector
+        self, coordinator: WarningsCoordinator, key: str, select: WarningSelector
     ) -> None:
         super().__init__(coordinator, key)
         self._select = select
 
     @property
     def _warnings(self) -> list[WeatherWarning]:
-        return self._select(self.coordinator.data.warnings, dt_util.now())
+        return self._select(self._all_warnings, dt_util.now())
 
     @property
     def native_value(self) -> str:
@@ -349,8 +361,8 @@ class WarningLevelSensor(WarningsEntity, EnumActions, SensorEntity):
         (vigentes y próximos), el principal primero."""
         now = dt_util.now()
         warnings = [
-            *active(self.coordinator.data.warnings, now),
-            *upcoming(self.coordinator.data.warnings, now),
+            *active(self._all_warnings, now),
+            *upcoming(self._all_warnings, now),
         ]
         return {"warnings": [warning_details(w, now) for w in warnings]}
 
@@ -362,14 +374,14 @@ class WarningCountSensor(WarningsEntity, SensorEntity):
     _attr_entity_registry_enabled_default = False
 
     def __init__(
-        self, coordinator: LocationCoordinator, key: str, select: WarningSelector
+        self, coordinator: WarningsCoordinator, key: str, select: WarningSelector
     ) -> None:
         super().__init__(coordinator, key)
         self._select = select
 
     @property
     def native_value(self) -> int:
-        return len(self._select(self.coordinator.data.warnings, dt_util.now()))
+        return len(self._select(self._all_warnings, dt_util.now()))
 
 
 class RainThisHourSensor(MeteoSixEntity, SensorEntity):

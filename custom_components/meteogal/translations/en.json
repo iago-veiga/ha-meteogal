@@ -113,6 +113,28 @@
         "entry_not_loaded": "MeteoGal is disabled. Enable it to add or change locations.",
         "reconfigure_successful": "Location updated."
       }
+    },
+    "marine_zone": {
+      "entry_type": "Marine zone",
+      "initiate_flow": {
+        "user": "Add marine zone"
+      },
+      "step": {
+        "user": {
+          "title": "Marine zone",
+          "description": "Wind at sea and wave warnings for a MeteoGalicia marine zone (the 20-nautical-mile strip off the coast). MeteoGalicia does not assign them to any concello, so they do not show up in your locations' warnings.",
+          "data": {
+            "zone_id": "Zone"
+          },
+          "data_description": {
+            "zone_id": "If you have a location on the coast, the zone along it is preselected."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "That marine zone is already configured.",
+        "entry_not_loaded": "MeteoGal is disabled. Enable it to add marine zones."
+      }
     }
   },
   "entity": {
@@ -444,6 +466,9 @@
   "exceptions": {
     "forecast_update_failed": {
       "message": "Could not update the forecast for {location}: {error}"
+    },
+    "warnings_update_failed": {
+      "message": "Could not update the warnings for {location}: {error}"
     },
     "meteosix_invalid_key": {
       "message": "MeteoSIX does not accept the saved key."
