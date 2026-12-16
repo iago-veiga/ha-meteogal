@@ -6,7 +6,7 @@ Fecha: 2026-09-27. Avisos de MeteoGalicia por concello, sin clave, en cada ubica
 
 `predicion/adversos/jsonAvisosConcellos.action?idConcello=<INE>&dia=-1`: avisos de hoy, mañana y pasado con nivel (1 amarillo, 2 naranja, 3 rojo), tipo, inicio y fin (hora local). Sin avisos, o con un concello inexistente, listas vacías. Un aviso que apareciera en dos días cuenta una vez (por `id`). Se descarga con el resto de datos públicos, cada 30 minutos; si falla, se mantienen los últimos avisos buenos.
 
-Tipos (anexo II): `high_temperature`, `low_temperature`, `rain_1h`, `rain_12h`, `fog`, `snow`, `thunderstorm`, `wind_gust`, `wind_at_sea` (9, "Vento no mar") y `waves` (10, "Ondas"). Los dos últimos son avisos de mar que MeteoGalicia asigna también a los concellos de la costa (documentado, sin comprobar en vivo porque no había ninguno activo).
+Tipos (anexo II): `high_temperature`, `low_temperature`, `rain_1h`, `rain_12h`, `fog`, `snow`, `thunderstorm`, `wind_gust`, `wind_at_sea` (9, "Vento no mar") y `waves` (10, "Ondas"). Los dos últimos son avisos de mar. La documentación los incluye, pero en la práctica MeteoGalicia no los asigna a ningún concello: el 2026-12-16 había aviso de viento en el mar en sus cuatro zonas marítimas y ningún concello lo tenía. Esos avisos solo están en el RSS, por zona de mar, y MeteoGal todavía no los muestra (ver «Pendiente»).
 
 ## Entidades por ubicación
 
@@ -61,5 +61,5 @@ response_variable: avisos
 
 ## Pendiente
 
-- Avisos por zona marítima, para quien navega o pesca.
+- Avisos de mar: las zonas marítimas de MeteoGalicia (Mariña luguesa, Coruña Noroeste, Costa da Morte y Rías Baixas) como ubicación propia, con su nivel de aviso de viento en el mar y olas, para quien vive en la costa, navega o pesca. Al añadir un concello de costa se sugeriría su zona. No cambia el nivel de aviso de tierra.
 - Adaptador `meteogal` para `weather_alerts_card`.
