@@ -69,6 +69,7 @@ from .const import (
     CONF_RADAR_ZOOM,
     CONF_STATION_ID,
     CONF_STATION_WEATHER,
+    CONF_ZONE_ID,
     DEFAULT_RADAR_HOURS,
     DEFAULT_RADAR_ZOOM,
     DOMAIN,
@@ -76,10 +77,12 @@ from .const import (
     RADAR_HOURS,
     RADAR_ZOOMS,
     SUBENTRY_LOCATION,
+    SUBENTRY_MARINE,
 )
 from .geo import ConcelloLocator, distance_km
 from .station import NO_DATA, NO_PRESSURE, NO_WIND, station_gaps
 from .toponyms import load_toponyms
+from .warnings import MARINE_ZONES, load_marine_zones
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -483,7 +486,8 @@ def _is_already_configured(
         and abs(subentry.data[CONF_LONGITUDE] - longitude) <= SAME_LOCATION_DEGREES
         for entry in hass.config_entries.async_entries(DOMAIN)
         for subentry in entry.subentries.values()
-        if subentry.subentry_id != exclude_subentry_id
+        if subentry.subentry_type == SUBENTRY_LOCATION
+        and subentry.subentry_id != exclude_subentry_id
     )
 
 
@@ -614,8 +618,11 @@ class MeteoGalConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Las ubicaciones son subentradas."""
-        return {SUBENTRY_LOCATION: LocationSubentryFlow}
+        """Las ubicaciones y las zonas marítimas son subentradas."""
+        return {
+            SUBENTRY_LOCATION: LocationSubentryFlow,
+            SUBENTRY_MARINE: MarineZoneSubentryFlow,
+        }
 
 
 class MeteoGalOptionsFlow(OptionsFlow):
@@ -806,3 +813,70 @@ def _suggested(candidate: Candidate) -> dict[str, Any]:
         suggested[CONF_AIR_STATION_ID] = str(air.id)
         suggested[CONF_AIR_STATION_USE] = True
     return suggested
+
+
+def marine_title(zone_id: int) -> str:
+    """Como la llama MeteoGalicia en sus avisos: «Costa da Morte (mar)»."""
+    return f"{MARINE_ZONES[zone_id]} (mar)"
+
+
+class MarineZoneSubentryFlow(ConfigSubentryFlow):
+    """Añadir una zona marítima: solo sus avisos (docs/avisos.md, «Avisos de mar»).
+
+    No se reconfigura: otra zona es otra subentrada.
+    """
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        entry = self._get_entry()
+        if entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="entry_not_loaded")
+        configured = {
+            subentry.data[CONF_ZONE_ID]
+            for subentry in entry.subentries.values()
+            if subentry.subentry_type == SUBENTRY_MARINE
+        }
+        if user_input is not None:
+            zone_id = int(user_input[CONF_ZONE_ID])
+            if zone_id in configured:
+                return self.async_abort(reason="already_configured")
+            return self.async_create_entry(
+                title=marine_title(zone_id),
+                data={CONF_ZONE_ID: zone_id},
+                unique_id=str(zone_id),
+            )
+
+        suggested = await self._async_suggested_zone(configured)
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_ZONE_ID): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[
+                            SelectOptionDict(value=str(zone), label=marine_title(zone))
+                            for zone in MARINE_ZONES
+                        ],
+                        mode=SelectSelectorMode.LIST,
+                    )
+                )
+            }
+        )
+        return self.async_show_form(
+            step_id="user",
+            data_schema=self.add_suggested_values_to_schema(
+                schema,
+                {CONF_ZONE_ID: str(suggested)} if suggested is not None else {},
+            ),
+        )
+
+    async def _async_suggested_zone(self, configured: set[int]) -> int | None:
+        """La primera zona aún sin configurar que baña el concello de alguna
+        ubicación, o None si ninguna está en la costa."""
+        concellos = await self.hass.async_add_executor_job(load_marine_zones)
+        for subentry in self._get_entry().subentries.values():
+            if subentry.subentry_type != SUBENTRY_LOCATION:
+                continue
+            for zone in concellos.get(subentry.data[CONF_CONCELLO_ID], ()):
+                if zone not in configured:
+                    return zone
+        return None

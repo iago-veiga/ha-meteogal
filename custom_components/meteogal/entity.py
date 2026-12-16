@@ -17,12 +17,13 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .air import CurrentAir, current_air
-from .api import AirDayForecast, AirModelHour, MeteoSixHour
+from .api import AirDayForecast, AirModelHour, MeteoSixHour, WeatherWarning
 from .const import ATTRIBUTION, CONF_AIR_STATION_ID, CONF_AIR_STATION_USE, DOMAIN
 from .coordinator import (
     AirModelCoordinator,
     AirStationCoordinator,
     LocationCoordinator,
+    MarineCoordinator,
     MeteoSixCoordinator,
 )
 from .warnings import next_change
@@ -190,8 +191,11 @@ class AirEntity(CoordinatorEntity[AirModelCoordinator]):
         return current_air(station, self._model_hours, self._forecast, dt_util.now())
 
 
-class WarningsEntity(CoordinatorEntity[LocationCoordinator]):
-    """Entidad de avisos de una ubicación (sin clave).
+type WarningsCoordinator = LocationCoordinator | MarineCoordinator
+
+
+class WarningsEntity(CoordinatorEntity[WarningsCoordinator]):
+    """Entidad de avisos de una ubicación o de una zona marítima (sin clave).
 
     El estado cambia justo cuando empieza o acaba un aviso, sin pedir datos: se
     programa el siguiente cambio cada vez que se escribe el estado.
@@ -200,7 +204,7 @@ class WarningsEntity(CoordinatorEntity[LocationCoordinator]):
     _attr_has_entity_name = True
     _attr_attribution = ATTRIBUTION
 
-    def __init__(self, coordinator: LocationCoordinator, key: str) -> None:
+    def __init__(self, coordinator: WarningsCoordinator, key: str) -> None:
         super().__init__(coordinator)
         subentry = coordinator.subentry
         self._attr_translation_key = key
@@ -218,10 +222,16 @@ class WarningsEntity(CoordinatorEntity[LocationCoordinator]):
         self._schedule_change()
         super()._handle_coordinator_update()
 
+    @property
+    def _all_warnings(self) -> list[WeatherWarning]:
+        # Una zona marítima arranca aunque falle su primera descarga: sin datos.
+        data = self.coordinator.data
+        return data.warnings if data else []
+
     @callback
     def _schedule_change(self) -> None:
         self._cancel_change()
-        when = next_change(self.coordinator.data.warnings, dt_util.now())
+        when = next_change(self._all_warnings, dt_util.now())
         if when is not None:
             self._unsub_change = async_track_point_in_utc_time(
                 self.hass, self._handle_change, dt_util.as_utc(when)

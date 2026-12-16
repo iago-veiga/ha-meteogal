@@ -6,8 +6,11 @@ DOMAIN: Final = "meteogal"
 NAME: Final = "MeteoGal"
 
 SUBENTRY_LOCATION: Final = "location"
+# Zona marítima de avisos (docs/avisos.md, «Avisos de mar»).
+SUBENTRY_MARINE: Final = "marine_zone"
 
 CONF_CONCELLO_ID: Final = "concello_id"
+CONF_ZONE_ID: Final = "zone_id"
 CONF_STATION_ID: Final = "station_id"
 # Usar lo medido en la estación para el tiempo actual de la entidad weather.
 CONF_STATION_WEATHER: Final = "station_weather"

@@ -113,6 +113,28 @@
         "entry_not_loaded": "MeteoGal está desactivado. Actívao para engadir ou cambiar localizacións.",
         "reconfigure_successful": "Localización actualizada."
       }
+    },
+    "marine_zone": {
+      "entry_type": "Zona marítima",
+      "initiate_flow": {
+        "user": "Engadir zona marítima"
+      },
+      "step": {
+        "user": {
+          "title": "Zona marítima",
+          "description": "Avisos de vento no mar e de ondas dunha zona marítima de MeteoGalicia (a franxa de 20 millas desde a costa). MeteoGalicia non os asigna a ningún concello, así que non aparecen nos avisos das túas localizacións.",
+          "data": {
+            "zone_id": "Zona"
+          },
+          "data_description": {
+            "zone_id": "Se tes unha localización na costa, vén escollida a zona que a baña."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Esa zona marítima xa está configurada.",
+        "entry_not_loaded": "MeteoGal está desactivado. Actívao para engadir zonas marítimas."
+      }
     }
   },
   "entity": {
@@ -444,6 +466,9 @@
   "exceptions": {
     "forecast_update_failed": {
       "message": "Non se puido actualizar a predición de {location}: {error}"
+    },
+    "warnings_update_failed": {
+      "message": "Non se puideron actualizar os avisos de {location}: {error}"
     },
     "meteosix_invalid_key": {
       "message": "MeteoSIX non acepta a clave gardada."

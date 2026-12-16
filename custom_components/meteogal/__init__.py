@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
@@ -19,12 +20,14 @@ from .const import (
     CONF_STATION_ID,
     DOMAIN,
     SUBENTRY_LOCATION,
+    SUBENTRY_MARINE,
 )
 from .coordinator import (
     AirModelCoordinator,
     AirStationCoordinator,
     CameraCoordinator,
     LocationCoordinator,
+    MarineCoordinator,
     MeteoSixCoordinator,
     RadarCoordinator,
     RainForecastCoordinator,
@@ -61,6 +64,8 @@ class MeteoGalData:
     wrf: WrfCoordinator
     # Lluvia prevista por el WRF, en imagen.
     rain_forecast: RainForecastCoordinator
+    # Avisos de cada zona marítima, por id de subentrada.
+    marine: dict[str, MarineCoordinator]
 
 
 type MeteoGalConfigEntry = ConfigEntry[MeteoGalData]
@@ -73,7 +78,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> bool:
-    """Configura MeteoGal. Las ubicaciones son subentradas de esta entrada."""
+    """Configura MeteoGal. Las ubicaciones y las zonas marítimas son subentradas
+    de esta entrada."""
     session = async_get_clientsession(hass)
     client = MeteoGalClient(session)
     locations = [
@@ -124,6 +130,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> 
     await wrf.async_refresh()
     rain_forecast = RainForecastCoordinator(hass, entry, locations, WrfClient(session))
     await rain_forecast.async_refresh()
+    # Zonas marítimas: si el RSS falla, sus avisos quedan no disponibles y lo demás
+    # arranca igual.
+    marine = {
+        subentry.subentry_id: MarineCoordinator(hass, entry, subentry, client)
+        for subentry in entry.subentries.values()
+        if subentry.subentry_type == SUBENTRY_MARINE
+    }
+    # A la vez: si el RSS no responde, se espera una vez, no una por zona.
+    await asyncio.gather(*(zone.async_refresh() for zone in marine.values()))
     async_clean_issues(hass, entry)
     entry.runtime_data = MeteoGalData(
         locations=coordinators,
@@ -135,6 +150,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> 
         air_stations=air_stations,
         wrf=wrf,
         rain_forecast=rain_forecast,
+        marine=marine,
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -155,5 +171,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) ->
 
 
 async def _async_reload(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> None:
-    """Recarga al añadir, cambiar o quitar ubicaciones."""
+    """Recarga al añadir, cambiar o quitar ubicaciones o zonas marítimas."""
     await hass.config_entries.async_reload(entry.entry_id)

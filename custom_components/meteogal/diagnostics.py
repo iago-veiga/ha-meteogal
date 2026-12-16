@@ -62,6 +62,18 @@ async def async_get_config_entry_diagnostics(
         if data.air_stations
         else None,
         "locations": [_location(entry, subentry_id) for subentry_id in data.locations],
+        "marine_zones": [
+            {
+                "title": marine.subentry.title,
+                "zone_id": marine.zone_id,
+                **_status(marine),
+                "warnings": [
+                    warning_details(w, dt_util.now())
+                    for w in (marine.data.warnings if marine.data else [])
+                ],
+            }
+            for marine in data.marine.values()
+        ],
     }
 
 
