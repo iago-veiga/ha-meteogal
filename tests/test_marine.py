@@ -6,7 +6,7 @@ Costa da Morte y desde las 18:00 en la Mariña y las Rías Baixas, hasta las 00:
 """
 
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import aiohttp
@@ -15,7 +15,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.meteogal.api.client import TIMEZONE, _parse_warning_texts
 from custom_components.meteogal.const import DOMAIN
@@ -55,16 +58,26 @@ def test_marine_warnings() -> None:
     assert (warning.start, warning.end) == (at(17, 15), at(18, 0))
     assert warning.description == "Vientos del sudoeste con intervalos de fuerza 7."
     assert warning.zone == "Costa da Morte (mar)"
-    # El id no cambia entre descargas y es distinto en otra zona.
-    assert marine_warnings(texts, COSTA_DA_MORTE)[0].id == warning.id
     (rias_baixas,) = marine_warnings(texts, 400)
     assert rias_baixas.start == at(17, 18)
-    assert rias_baixas.id != warning.id
+
+
+def test_marine_warning_ids() -> None:
+    """El id no depende del idioma ni del comentario, y es distinto en otra zona
+    aunque el aviso sea igual (Coruña Noroeste: mismo tipo, nivel y horas)."""
+    es = marine_warnings(_parse_warning_texts(rss("es")), COSTA_DA_MORTE)[0]
+    gl = marine_warnings(_parse_warning_texts(rss("gl")), COSTA_DA_MORTE)[0]
+    assert es.description != gl.description
+    assert es.id == gl.id
+    (noroeste,) = marine_warnings(_parse_warning_texts(rss()), 338)
+    assert (noroeste.start, noroeste.end) == (es.start, es.end)
+    assert noroeste.id != es.id
 
 
 def test_marine_warnings_wider_zones() -> None:
     """La zona mar+costa repite el aviso: cuenta una vez, con la zona de mar. Un
-    aviso solo de la zona amplia también vale; los de tierra, no."""
+    aviso solo de la zona amplia también vale; los de tierra, no, aunque vengan
+    en una zona mar+costa."""
     texts = [t for t in _parse_warning_texts(rss()) if t.zone_id == COSTA_DA_MORTE]
     (sea,) = texts
     coast = replace(sea, zone_id=403, zone_name="Costa da Morte (mar e costa)")
@@ -72,14 +85,35 @@ def test_marine_warnings_wider_zones() -> None:
         sea, type_id=10, zone_id=348, zone_name="Litoral galego (mar e costa)"
     )
     land = replace(sea, type_id=8, zone_id=321, zone_name="Noroeste de A Coruña")
+    coast_gust = replace(coast, type_id=8)
     no_level = replace(sea, type_id=10, level=0)
 
-    warnings = marine_warnings([coast, sea, waves, land, no_level], COSTA_DA_MORTE)
+    warnings = marine_warnings(
+        [coast, sea, waves, land, coast_gust, no_level], COSTA_DA_MORTE
+    )
 
     assert [(w.type_id, w.zone) for w in warnings] == [
         (9, "Costa da Morte (mar)"),
         (10, "Litoral galego (mar e costa)"),
     ]
+
+
+def test_marine_warnings_most_concrete_zone() -> None:
+    """Sin la zona de mar, gana la mar+costa a Litoral galego, venga en el orden
+    que venga."""
+    (sea,) = [t for t in _parse_warning_texts(rss()) if t.zone_id == COSTA_DA_MORTE]
+    coast = replace(sea, zone_id=403, zone_name="Costa da Morte (mar e costa)")
+    wide = replace(sea, zone_id=348, zone_name="Litoral galego (mar e costa)")
+
+    for texts in ([coast, wide], [wide, coast]):
+        (warning,) = marine_warnings(texts, COSTA_DA_MORTE)
+        assert warning.zone == "Costa da Morte (mar e costa)"
+
+
+def test_not_the_warnings_rss() -> None:
+    """Una página de error en XML no es un boletín sin avisos."""
+    with pytest.raises(ValueError):
+        _parse_warning_texts("<html><body>Mantenimiento</body></html>")
 
 
 def test_marine_zones_tables() -> None:
@@ -183,12 +217,27 @@ async def test_marine_zone_in_ha(hass: HomeAssistant, aioclient_mock) -> None:
 
 
 @pytest.mark.freeze_time("2026-12-17T16:00:00+01:00")
-async def test_marine_zone_rss_down(hass: HomeAssistant, aioclient_mock) -> None:
+async def test_marine_zone_rss_down(
+    hass: HomeAssistant, aioclient_mock, freezer
+) -> None:
     """Sin RSS, la zona queda no disponible y lo demás arranca igual."""
     await setup(hass, aioclient_mock, rss_down=True)
 
     assert hass.states.get(LEVEL).state == "unavailable"
     assert hass.states.get(SANTIAGO_LEVEL).state == "none"
+
+    # Vuelve el RSS: en la siguiente actualización, la zona tiene su aviso.
+    aioclient_mock.clear_requests()
+    for locale in ("gl", "es"):
+        aioclient_mock.get(
+            WARNING_TEXTS, params={"request_locale": locale}, text=rss(locale)
+        )
+    mock_meteogalicia(aioclient_mock)
+    freezer.tick(timedelta(minutes=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(LEVEL).state == "yellow"
 
 
 # Flujo de configuración.
@@ -278,24 +327,35 @@ async def test_add_marine_zone_inland(hass: HomeAssistant, aioclient_mock) -> No
 async def test_add_location_with_marine_zone(
     hass: HomeAssistant, aioclient_mock
 ) -> None:
-    """Comprobar si una ubicación ya existe no mira las zonas marítimas (no tienen
-    coordenadas)."""
-    entry = await entry_with(hass, aioclient_mock, A_CORUNA, "A Coruña")
-    result = await add_zone(hass, entry)
-    await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {"zone_id": "338"}
+    """Comprobar si una ubicación ya existe salta las zonas marítimas (no tienen
+    coordenadas): la zona va primero para que se llegue a mirarla."""
+    mock_meteogalicia(aioclient_mock)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="MeteoGal",
+        data={},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type="marine_zone",
+                title="Coruña Noroeste (mar)",
+                data={"zone_id": 338},
+                unique_id="338",
+            )
+        ],
     )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     result = await hass.config_entries.subentries.async_init(
         (entry.entry_id, "location"), context={"source": SOURCE_USER}
     )
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {"location": {"latitude": 43.37, "longitude": -8.40}}
+        result["flow_id"], {"location": {"latitude": 42.8805, "longitude": -8.5456}}
     )
 
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "confirm"
 
 
 @pytest.mark.freeze_time("2026-12-17T16:00:00+01:00")

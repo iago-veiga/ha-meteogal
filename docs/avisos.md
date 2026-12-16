@@ -59,9 +59,9 @@ MeteoGalicia da los avisos de viento en el mar (fuerza 7 o más) y de olas (más
 
 - Zonas: Mariña luguesa (337), Coruña Noroeste (338), Costa da Morte (401) y Rías Baixas (400), las cuatro que usa MeteoGalicia ahora. El dispositivo se llama como en sus avisos: «Costa da Morte (mar)».
 - Entidades: las cuatro de avisos de una ubicación (nivel vigente y próximo, con los mismos atributos, y los dos contadores), y la acción `meteogal.get_warnings`. Sin previsión, radar ni calidad del aire.
-- Fuente: el RSS de avisos, el mismo de los comentarios. Cuentan los tramos de la zona y de las zonas del catálogo que la incluyen, aunque sea en parte: su zona «mar e costa» (341, 342, 402 y 403), Litoral A Coruña (345, 347), Litoral galego (346, 348) y las antiguas Coruña Oeste (339, 343) y Litoral Pontevedra (340, 344). Hoy solo se usan las cuatro de mar; las demás, por si vuelven. Un tramo repetido en dos de ellas es un solo aviso.
+- Fuente: el RSS de avisos, el mismo de los comentarios. Cuentan los tramos de viento en el mar y olas (no los de tierra) de la zona y de las zonas del catálogo que la incluyen, aunque sea en parte: su zona «mar e costa» (341, 342, 402 y 403), Litoral A Coruña (345, 347), Litoral galego (346, 348) y las antiguas Coruña Oeste (339, 343) y Litoral Pontevedra (340, 344). Hoy solo se usan las cuatro de mar; las demás, por si vuelven. Un tramo repetido en dos de ellas es un solo aviso, con la zona más concreta.
 - El id del aviso sale de la zona, el tipo, el nivel y las horas (el RSS no trae id), así que no cambia entre descargas.
-- Se descarga cada 30 minutos. Si falla, los sensores de la zona quedan no disponibles; las ubicaciones no se ven afectadas.
+- Se descarga cada 30 minutos. Si falla, o MeteoGalicia responde algo que no es el RSS, los sensores de la zona quedan no disponibles; las ubicaciones no se ven afectadas.
 - **No cambia el nivel de aviso de las ubicaciones.** Quien vive en la costa ve el de tierra en su ubicación y, si navega, pesca o vigila el temporal, el del mar en la zona.
 
 Al añadir una zona marítima viene elegida la que baña el concello de alguna de tus ubicaciones. Sale de `data/zonas_mar.json`: los 76 concellos que tocan alguna zona, calculado con `scripts/generate_marine_zones.py` a partir de los mapas del visor de avisos de MeteoGalicia (un concello toca una zona si está a menos de 200 m). Carnota, Laxe, O Vicedo y Vimianzo tocan dos. Es la definición oficial de las zonas «mar e costa» («los municipios costeros bañados por esa franja»), que MeteoGalicia solo publica como mapa. Los 76 están en el anexo de concellos costeros de la Ley 6/2007 de Galicia, la última lista oficial (derogada en 2021); los 11 de esa lista que no salen (Betanzos, Padrón, Tui…) están al fondo de una ría o junto a un río, fuera de la franja.
@@ -71,7 +71,7 @@ Al añadir una zona marítima viene elegida la que baña el concello de alguna d
 - **Atributos numerados** (`warning_1_*`, como DWD): los índices cambian cuando acaba un aviso y una plantilla lee otro sin dar error. Los revisores de HA lo rechazan.
 - **Toda la lista en atributos**: se guarda en la base de datos en cada cambio y puede pasar de 16 KB. Para eso está la acción.
 - **Nivel por día** (hoy, mañana, pasado): MeteoGalicia lo da así, pero el patrón de HA es vigentes y próximos. El detalle por día sale de la acción.
-- **Avisos de mar dentro de la ubicación** (por ejemplo, con una casilla en los concellos de costa): MeteoGalicia no asigna el mar a concellos, una zona baña a decenas de ellos y dos concellos tocan dos zonas; y quien navega no quiere el aviso de su casa sino el de su zona.
+- **Avisos de mar dentro de la ubicación** (por ejemplo, con una casilla en los concellos de costa): MeteoGalicia no asigna el mar a concellos, una zona baña a decenas de ellos y cuatro concellos tocan dos zonas; y quien navega no quiere el aviso de su casa sino el de su zona.
 - **Crear la zona marítima automáticamente** al añadir un concello de costa: no todo el que vive en la costa la quiere. Se propone al añadirla.
 
 ## Pendiente

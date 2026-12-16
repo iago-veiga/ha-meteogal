@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
@@ -131,12 +132,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> 
     await rain_forecast.async_refresh()
     # Zonas marítimas: si el RSS falla, sus avisos quedan no disponibles y lo demás
     # arranca igual.
-    marine: dict[str, MarineCoordinator] = {}
-    for subentry in entry.subentries.values():
-        if subentry.subentry_type == SUBENTRY_MARINE:
-            marine_zone = MarineCoordinator(hass, entry, subentry, client)
-            await marine_zone.async_refresh()
-            marine[subentry.subentry_id] = marine_zone
+    marine = {
+        subentry.subentry_id: MarineCoordinator(hass, entry, subentry, client)
+        for subentry in entry.subentries.values()
+        if subentry.subentry_type == SUBENTRY_MARINE
+    }
+    # A la vez: si el RSS no responde, se espera una vez, no una por zona.
+    await asyncio.gather(*(zone.async_refresh() for zone in marine.values()))
     async_clean_issues(hass, entry)
     entry.runtime_data = MeteoGalData(
         locations=coordinators,

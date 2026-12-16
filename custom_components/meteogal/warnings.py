@@ -55,11 +55,12 @@ MARINE_ZONES: Final = {
     401: "Costa da Morte",
     400: "Rías Baixas",
 }
-# Zonas del RSS que incluyen cada zona marítima, aunque sea en parte: la propia, su
-# zona mar+costa y las del catálogo que la abarcan (Litoral A Coruña, Litoral
-# galego y las anteriores a las Rías Baixas y la Costa da Morte). Hoy MeteoGalicia
-# solo usa las cuatro de mar; las demás están por si vuelven. Un aviso de una zona
-# más amplia se da por bueno en toda ella: mejor de más que de menos.
+# Zonas del RSS que incluyen cada zona marítima, aunque sea en parte, de la más
+# concreta a la más amplia: su zona mar+costa y las del catálogo que la abarcan
+# (Litoral A Coruña, Litoral galego y las anteriores a las Rías Baixas y la Costa
+# da Morte). Hoy MeteoGalicia solo usa las cuatro de mar; las demás están por si
+# vuelven. Un aviso de una zona más amplia se da por bueno en toda ella: mejor de
+# más que de menos.
 _WIDER_ZONES: Final = {
     337: (341, 346, 348),
     338: (342, 345, 346, 347, 348),
@@ -89,14 +90,20 @@ def load_marine_zones() -> dict[int, list[int]]:
 def marine_warnings(texts: Iterable[WarningText], zone: int) -> list[WeatherWarning]:
     """Los avisos de una zona marítima, sacados de los tramos del RSS.
 
-    Un tramo repetido en varias zonas que la incluyen (la de mar y la mar+costa) es
-    un solo aviso: se queda el de la zona más concreta. El id sale del tipo, el
+    Solo viento en el mar y olas: un aviso de tierra en una zona mar+costa es de
+    los concellos, no del mar. Un tramo repetido en varias zonas que la incluyen
+    (la de mar y la mar+costa) es un solo aviso: se queda el de la zona más
+    concreta, por el orden de `_WIDER_ZONES`. El id sale de la zona, el tipo, el
     nivel y las horas, así que no cambia entre descargas.
     """
-    zones = MARINE_RSS_ZONES[zone]
+    rank = {z: n for n, z in enumerate((zone, *_WIDER_ZONES[zone]))}
     found: dict[tuple[int, int, datetime, datetime], WeatherWarning] = {}
-    for text in sorted(texts, key=lambda t: t.zone_id != zone):
-        if text.zone_id not in zones or text.level not in LEVELS:
+    for text in sorted(texts, key=lambda t: rank.get(t.zone_id, len(rank))):
+        if (
+            text.zone_id not in rank
+            or text.type_id not in MARINE_TYPES
+            or text.level not in LEVELS
+        ):
             continue
         key = (text.type_id, text.level, text.start, text.end)
         if key in found:

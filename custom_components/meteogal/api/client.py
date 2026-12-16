@@ -472,6 +472,9 @@ def _parse_warning_texts(text: str) -> list[WarningText]:
     """Cada `tramo` de cada `zona` de cada `adversos:TipoAlerta`. Fechas «dd/mm/aaaa
     HH:MM» en hora local."""
     root = ElementTree.fromstring(text)
+    # Una página de error en XML no es un boletín sin avisos.
+    if root.tag != "rss" or root.find("channel") is None:
+        raise ValueError(f"No es el RSS de avisos: <{root.tag}>")
 
     def when(raw: str | None) -> datetime:
         return datetime.strptime((raw or "").strip(), "%d/%m/%Y %H:%M").replace(
