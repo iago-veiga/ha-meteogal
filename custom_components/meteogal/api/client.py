@@ -484,6 +484,7 @@ def _parse_warning_texts(text: str) -> list[WarningText]:
     texts = []
     for alert in root.iter(f"{_ADVERSOS}TipoAlerta"):
         type_id = int(alert.attrib["idtipoalerta"])
+        type_name = " ".join(alert.attrib.get("nome", "").split())
         for zone in alert.iter("zona"):
             for part in zone.iter("tramo"):
                 texts.append(
@@ -495,6 +496,7 @@ def _parse_warning_texts(text: str) -> list[WarningText]:
                         start=when(part.findtext("dataIni")),
                         end=when(part.findtext("dataFin")),
                         comment=" ".join((part.findtext("comentario") or "").split()),
+                        type_name=type_name,
                     )
                 )
     return texts

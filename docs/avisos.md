@@ -49,9 +49,11 @@ response_variable: avisos
   {"type": "wind_gust", "level": "yellow", "start": "2026-09-29T09:00:00+02:00",
    "end": "2026-09-29T21:00:00+02:00", "warning_id": 1077489894,
    "description": "Rachas superando los 80 km/h.", "zone": "A Coruña (provincia)",
-   "active": true}
+   "event": "Racha máxima de viento", "active": true}
 ]}}
 ```
+
+`event` es el nombre del tipo tal como lo escribe MeteoGalicia en el RSS, en gallego o castellano como la descripción: para tarjetas de avisos y plantillas que no traducen `type`. Vacío (`null`) si el RSS ya no trae ese tipo. No va en los atributos de los sensores, que traduce la interfaz.
 
 ## Avisos de mar
 

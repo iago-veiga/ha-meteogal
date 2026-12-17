@@ -7,6 +7,7 @@ Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y m
 ### Novedades
 
 - **Avisos de mar.** MeteoGalicia no asigna a ningún concello los avisos de viento en el mar y de olas, así que no salían en ninguna parte. Ahora puedes añadir una **zona marítima** (Mariña luguesa, Coruña Noroeste, Costa da Morte o Rías Baixas) como una ubicación más, con su nivel de aviso vigente y próximo y la acción `meteogal.get_warnings`. Si tienes una ubicación en la costa, viene elegida la zona que la baña. No cambia el nivel de aviso de tus ubicaciones. [Detalle](docs/avisos.md#avisos-de-mar).
+- **Nombre del aviso en `meteogal.get_warnings`.** Cada aviso lleva `event`, el nombre del tipo como lo escribe MeteoGalicia («Racha máxima de viento», «Vento no mar»), para tarjetas de avisos que no traducen `type`.
 
 ### Correcciones
 

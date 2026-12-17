@@ -183,6 +183,8 @@ async def test_get_warnings_action(hass: HomeAssistant) -> None:
                     "warning_id": 815130500,
                     "description": None,
                     "zone": None,
+                    # Del RSS, aunque el tramo (de otro día) no case.
+                    "event": "Racha máxima de viento",
                     "active": True,
                 },
                 {
@@ -193,6 +195,7 @@ async def test_get_warnings_action(hass: HomeAssistant) -> None:
                     "warning_id": 1360271719,
                     "description": None,
                     "zone": None,
+                    "event": "Precipitación 12 horas",
                     "active": True,
                 },
             ]
@@ -251,6 +254,9 @@ async def test_entities(hass: HomeAssistant) -> None:
     level = hass.states.get(LEVEL)
     assert level.attributes["device_class"] == "enum"
     assert level.attributes["options"] == ["none", "yellow", "orange", "red"]
+    # El nombre del tipo solo va en la acción, no en los atributos.
+    assert level.state != "none"
+    assert "event" not in level.attributes
     # Los atributos no se guardan en la base de datos.
     assert WarningLevelSensor._unrecorded_attributes == frozenset({MATCH_ALL})
 
@@ -320,6 +326,47 @@ def test_parse_warning_texts() -> None:
     assert rain.start == at(29, 18)
     assert rain.end == at(29, 21)
     assert rain.comment == "Lluvia de más de 30 litros/m2 en una hora."
+    assert rain.type_name == "Precipitación 1 hora"
+
+
+def test_parse_type_names() -> None:
+    """Espacios normalizados; sin nombre o en blanco, cadena vacía."""
+    text = (FIXTURES / "rssAdversos_es.xml").read_text(encoding="utf-8")
+    text = text.replace(
+        'nome="Precipitación 1 hora"', 'nome="  Precipitación\n  1   hora "'
+    )
+    text = text.replace('nome="Precipitación 12 horas"', 'nome="   "')
+    text = text.replace('nome="Racha máxima de viento"', "")
+    names = {t.type_id: t.type_name for t in _parse_warning_texts(text)}
+    assert names[3] == "Precipitación 1 hora"
+    assert names[4] == ""
+    assert names[8] == ""
+
+
+def test_describe_event_names() -> None:
+    """El nombre sale del RSS actual por tipo: sin nombre, None, aunque el aviso
+    trajera uno de antes."""
+
+    def text(type_id: int, name: str) -> WarningText:
+        return WarningText(
+            type_id=type_id,
+            zone_id=999,
+            zone_name="Otra",
+            level=1,
+            start=at(1, 0),
+            end=at(1, 1),
+            comment="",
+            type_name=name,
+        )
+
+    zones = concello_zones(15030, load_zones())
+    gust = warning(1, 1, at(29, 9), at(29, 21))
+    rain = replace(warning(2, 1, at(29, 9), at(29, 21), type_id=3), event="Antiguo")
+    fog = warning(3, 1, at(29, 9), at(29, 21), type_id=5)
+    result = describe(
+        [gust, rain, fog], [text(8, "Racha máxima de viento"), text(5, "")], zones
+    )
+    assert [w.event for w in result] == ["Racha máxima de viento", None, None]
 
 
 def test_zones_of_a_concello() -> None:
