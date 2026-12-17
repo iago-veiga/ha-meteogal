@@ -6,7 +6,24 @@ Fecha: 2026-09-27. Avisos de MeteoGalicia por concello, sin clave, en cada ubica
 
 `predicion/adversos/jsonAvisosConcellos.action?idConcello=<INE>&dia=-1`: avisos de hoy, mañana y pasado con nivel (1 amarillo, 2 naranja, 3 rojo), tipo, inicio y fin (hora local). Sin avisos, o con un concello inexistente, listas vacías. Un aviso que apareciera en dos días cuenta una vez (por `id`). Se descarga con el resto de datos públicos, cada 30 minutos; si falla, se mantienen los últimos avisos buenos.
 
-Tipos (anexo II): `high_temperature`, `low_temperature`, `rain_1h`, `rain_12h`, `fog`, `snow`, `thunderstorm`, `wind_gust`, `wind_at_sea` (9, "Vento no mar") y `waves` (10, "Ondas"). Los dos últimos son avisos de mar. La documentación los incluye, pero en la práctica MeteoGalicia no los asigna a ningún concello: el 2026-12-16 había aviso de viento en el mar en sus cuatro zonas marítimas y ningún concello lo tenía. Esos avisos solo están en el RSS, por zona de mar: MeteoGal los da en las [zonas marítimas](#avisos-de-mar).
+Son los avisos de MeteoGalicia tal como los publica: MeteoGal no los combina con los de otros servicios ni cambia sus niveles, zonas ni horas.
+
+Tipos (anexo II de la documentación de `jsonAvisosConcellos`, con su nombre en gallego):
+
+| Código | `type` | Nombre en el anexo II |
+|---|---|---|
+| 1 | `high_temperature` | Temperatura máxima |
+| 2 | `low_temperature` | Temperatura mínima |
+| 3 | `rain_1h` | Precipitación 1 hora |
+| 4 | `rain_12h` | Precipitación 12 horas |
+| 5 | `fog` | Néboa |
+| 6 | `snow` | Neve |
+| 7 | `thunderstorm` | Tormenta |
+| 8 | `wind_gust` | Refacho máximo de vento |
+| 9 | `wind_at_sea` | Vento no mar |
+| 10 | `waves` | Ondas |
+
+Un código que no esté en la tabla sale como `unknown`. Los dos últimos (9 y 10) son avisos de mar. La documentación los incluye, pero en la práctica MeteoGalicia no los asigna a ningún concello: el 2026-12-16 había aviso de viento en el mar en sus cuatro zonas marítimas y ningún concello lo tenía. Esos avisos solo están en el RSS, por zona de mar: MeteoGal los da en las [zonas marítimas](#avisos-de-mar).
 
 ## Entidades por ubicación
 
@@ -54,6 +71,8 @@ response_variable: avisos
 ```
 
 `event` es el nombre del tipo tal como lo escribe MeteoGalicia en el RSS, en gallego o castellano como la descripción: para tarjetas de avisos y plantillas que no traducen `type`. Vacío (`null`) si el RSS ya no trae ese tipo. No va en los atributos de los sensores, que traduce la interfaz.
+
+Si el sensor no está disponible (por ejemplo, una zona marítima cuyo RSS no se pudo descargar), Home Assistant no le pasa la acción y responde con un error. En una ubicación, un fallo al descargar los avisos no deja el sensor no disponible: sigue con los últimos avisos buenos.
 
 ## Avisos de mar
 

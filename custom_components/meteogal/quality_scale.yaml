@@ -26,12 +26,7 @@ rules:
   unique-config-entry: done
 
   # Silver
-  action-exceptions:
-    status: exempt
-    comment: >
-      The only action, meteogal.get_warnings, reads data already downloaded and
-      cannot fail; its target is validated by Home Assistant (warning level
-      sensors of MeteoGal only).
+  action-exceptions: done
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done

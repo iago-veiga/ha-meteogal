@@ -1,10 +1,18 @@
 {
   "domain": "meteogal",
   "name": "MeteoGal",
+  "categories": [
+    "weather_alerts.forecasts",
+    "weather_alerts.public_warnings",
+    "weather_alerts.air_quality_pollen"
+  ],
   "codeowners": [
     "@iago-veiga"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/iago-veiga/ha-meteogal",
   "integration_type": "service",
   "iot_class": "cloud_polling",

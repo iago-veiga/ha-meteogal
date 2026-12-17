@@ -9,6 +9,11 @@ Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y m
 - **Avisos de mar.** MeteoGalicia no asigna a ningún concello los avisos de viento en el mar y de olas, así que no salían en ninguna parte. Ahora puedes añadir una **zona marítima** (Mariña luguesa, Coruña Noroeste, Costa da Morte o Rías Baixas) como una ubicación más, con su nivel de aviso vigente y próximo y la acción `meteogal.get_warnings`. Si tienes una ubicación en la costa, viene elegida la zona que la baña. No cambia el nivel de aviso de tus ubicaciones. [Detalle](docs/avisos.md#avisos-de-mar).
 - **Nombre del aviso en `meteogal.get_warnings`.** Cada aviso lleva `event`, el nombre del tipo como lo escribe MeteoGalicia («Racha máxima de viento», «Vento no mar»), para tarjetas de avisos que no traducen `type`.
 
+### Cambios
+
+- **Categorías en el manifiesto.** MeteoGal declara sus categorías (previsión, avisos públicos y calidad del aire) y que funciona por la nube, los campos nuevos del manifiesto de Home Assistant.
+- **Documentación de avisos:** tabla de tipos con su código y nombre de MeteoGalicia, y qué hace `meteogal.get_warnings` si el sensor no está disponible.
+
 ### Correcciones
 
 - **Sensores de la estación que no aparecían.** Los sensores de una estación (meteorológica o de calidad del aire) se creaban solo con lo que traía la primera lectura. Si en ese momento un contaminante estaba en mantenimiento (pasa a menudo con PM2,5, PM10 y ozono), su sensor no aparecía hasta reiniciar Home Assistant con la estación ya bien. Ahora el sensor existe siempre que la estación mida ese contaminante, en «desconocido» mientras está en mantenimiento, y los que aparezcan más tarde se añaden sin reiniciar.
