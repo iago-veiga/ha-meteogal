@@ -72,7 +72,7 @@ response_variable: avisos
 
 `event` es el nombre del tipo tal como lo escribe MeteoGalicia en el RSS, en gallego o castellano como la descripción: para tarjetas de avisos y plantillas que no traducen `type`. Vacío (`null`) si el RSS ya no trae ese tipo. No va en los atributos de los sensores, que traduce la interfaz.
 
-Si el sensor no está disponible (por ejemplo, una zona marítima cuyo RSS no se pudo descargar), Home Assistant no le pasa la acción y responde con un error. En una ubicación, un fallo al descargar los avisos no deja el sensor no disponible: sigue con los últimos avisos buenos.
+Home Assistant no pasa la acción a los sensores no disponibles (por ejemplo, una zona marítima cuyo RSS no se pudo descargar); si no queda ninguno disponible, responde con un error. En una ubicación, un fallo al descargar los avisos no deja el sensor no disponible: sigue con los últimos avisos buenos o, si aún no hubo una descarga buena, sin avisos.
 
 ## Avisos de mar
 
