@@ -166,8 +166,9 @@ def describe(
             match = same[0]
         if match:
             warning = replace(warning, description=match.comment, zone=match.zone_name)
-        if warning.type_id in names:
-            warning = replace(warning, event=names[warning.type_id])
+        # Siempre del RSS actual: un aviso que se reutiliza tras un fallo no se
+        # queda con el nombre de un tipo que ya no está.
+        warning = replace(warning, event=names.get(warning.type_id))
         result.append(warning)
     return result
 

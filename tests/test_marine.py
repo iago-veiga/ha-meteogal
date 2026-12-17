@@ -183,6 +183,7 @@ async def test_marine_zone_in_ha(hass: HomeAssistant, aioclient_mock) -> None:
     assert state.attributes["type"] == "wind_at_sea"
     assert state.attributes["zone"] == "Costa da Morte (mar)"
     assert state.attributes["end"] == "2026-12-18T00:00:00+01:00"
+    assert "event" not in state.attributes
     assert hass.states.get(UPCOMING_LEVEL).state == "none"
     # La ubicación no recibe el aviso de mar.
     assert hass.states.get(SANTIAGO_LEVEL).state == "none"
@@ -216,6 +217,7 @@ async def test_marine_zone_in_ha(hass: HomeAssistant, aioclient_mock) -> None:
     (warning,) = response[LEVEL]["warnings"]
     assert warning["active"] is True
     assert warning["description"] == "Vientos del sudoeste con intervalos de fuerza 7."
+    assert warning["event"] == "Viento en el mar"
 
 
 @pytest.mark.freeze_time("2026-12-17T16:00:00+01:00")
