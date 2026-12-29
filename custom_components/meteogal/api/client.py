@@ -28,6 +28,7 @@ from .models import (
     DailyForecast,
     DayParts,
     HourlyForecast,
+    LightningStrike,
     MediumTermForecast,
     SkyProbability,
     Station,
@@ -174,6 +175,17 @@ class MeteoGalClient:
         """Las cámaras de MeteoGalicia con su última imagen (`jsonCamaras`)."""
         data = await self._get("observacion/jsonCamaras.action")
         return _parse(data, _parse_cameras)
+
+    async def get_lightning(self, since: datetime) -> list[LightningStrike]:
+        """Rayos a tierra desde `since` hasta el final de ese día UTC (`jsonRaios`).
+
+        Sin el parámetro `tipo`, el servicio no da los rayos entre nubes.
+        """
+        data = await self._get(
+            "observacion/jsonRaios.action",
+            data=since.astimezone(UTC).strftime("%d/%m/%Y %H:%M"),
+        )
+        return _parse(data, _parse_lightning)
 
     async def get_air_stations(self) -> list[AirStation]:
         """Estaciones de la Rede de Calidade do Aire (`jsonEstacionesCaire`)."""
@@ -589,6 +601,19 @@ def _parse_air_forecast(data: Any) -> list[AirDayForecast]:
             )
         )
     return days
+
+
+def _parse_lightning(data: Any) -> list[LightningStrike]:
+    return [
+        LightningStrike(
+            time=datetime.fromisoformat(item["fecha"]).replace(tzinfo=UTC),
+            latitude=float(item["lat"]),
+            longitude=float(item["lon"]),
+            peak_current=_float(item.get("peakCurrent")),
+        )
+        for day in data["raios"]
+        for item in day["listaRaios"]
+    ]
 
 
 def _parse_cameras(data: Any) -> list[Camera]:

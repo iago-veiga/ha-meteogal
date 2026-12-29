@@ -61,6 +61,11 @@ async def async_get_config_entry_diagnostics(
         }
         if data.air_stations
         else None,
+        "lightning": {
+            **_status(data.lightning),
+            "radius": data.lightning.radius,
+            **_range(sorted(strike.time for strike in data.lightning.data or [])),
+        },
         "locations": [_location(entry, subentry_id) for subentry_id in data.locations],
         "marine_zones": [
             {

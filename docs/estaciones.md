@@ -87,7 +87,3 @@ Si la última lectura de la estación tiene **más de un día**, se abre un avis
 ## Cámara
 
 Dato de la ubicación `camera_id` (o ninguno): la **carpeta de la foto** (`Corunha`, `Onsplaya`…), no el identificador, porque Ons (playa y puerto) y Cíes (faro norte y sur) tienen dos cámaras con el mismo identificador. En la configuración se ofrecen las 33 cámaras de la más cercana a la más lejana; por defecto, la de la estación elegida si comparten identificador; si tiene dos, la primera. 19 de las 33 cámaras están en una estación. Entidad `image` con `image_url` de la foto grande y `image_last_updated` con su hora: cuando cambia la hora, se vacía la caché y HA descarga la foto nueva.
-
-## Pendiente
-
-- Servicio de rayos (`JSON_Raios`), sin revisar.

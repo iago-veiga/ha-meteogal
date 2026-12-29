@@ -107,6 +107,12 @@
       },
       "air_station_updated": {
         "default": "mdi:access-point"
+      },
+      "lightning_count": {
+        "default": "mdi:lightning-bolt"
+      },
+      "lightning_distance": {
+        "default": "mdi:flash-alert"
       }
     },
     "image": {

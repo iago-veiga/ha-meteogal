@@ -65,14 +65,17 @@ from .const import (
     CONF_AIR_STATION_USE,
     CONF_CAMERA_ID,
     CONF_CONCELLO_ID,
+    CONF_LIGHTNING_RADIUS,
     CONF_RADAR_HOURS,
     CONF_RADAR_ZOOM,
     CONF_STATION_ID,
     CONF_STATION_WEATHER,
     CONF_ZONE_ID,
+    DEFAULT_LIGHTNING_RADIUS,
     DEFAULT_RADAR_HOURS,
     DEFAULT_RADAR_ZOOM,
     DOMAIN,
+    LIGHTNING_RADII,
     NAME,
     RADAR_HOURS,
     RADAR_ZOOMS,
@@ -612,7 +615,7 @@ class MeteoGalConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     @override
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        """Opciones del radar."""
+        """Opciones del radar y de los rayos."""
         return MeteoGalOptionsFlow()
 
     @classmethod
@@ -629,7 +632,8 @@ class MeteoGalConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class MeteoGalOptionsFlow(OptionsFlow):
-    """Periodo y encuadre del radar (valen para todas las ubicaciones)."""
+    """Periodo y encuadre del radar y distancia de los rayos (valen para todas las
+    ubicaciones)."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -639,6 +643,7 @@ class MeteoGalOptionsFlow(OptionsFlow):
         options = {
             CONF_RADAR_HOURS: DEFAULT_RADAR_HOURS,
             CONF_RADAR_ZOOM: DEFAULT_RADAR_ZOOM,
+            CONF_LIGHTNING_RADIUS: DEFAULT_LIGHTNING_RADIUS,
             **self.config_entry.options,
         }
         return self.async_show_form(
@@ -657,6 +662,13 @@ class MeteoGalOptionsFlow(OptionsFlow):
                             SelectSelectorConfig(
                                 options=list(RADAR_ZOOMS),
                                 translation_key=CONF_RADAR_ZOOM,
+                                mode=SelectSelectorMode.DROPDOWN,
+                            )
+                        ),
+                        vol.Required(CONF_LIGHTNING_RADIUS): SelectSelector(
+                            SelectSelectorConfig(
+                                options=list(LIGHTNING_RADII),
+                                translation_key=CONF_LIGHTNING_RADIUS,
                                 mode=SelectSelectorMode.DROPDOWN,
                             )
                         ),

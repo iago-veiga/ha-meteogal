@@ -247,6 +247,20 @@
       "upcoming_warnings": {
         "name": "Avisos próximos"
       },
+      "lightning_count": {
+        "name": "Rayos cercanos"
+      },
+      "lightning_distance": {
+        "name": "Distancia del último rayo",
+        "state_attributes": {
+          "time": {
+            "name": "Hora"
+          },
+          "azimuth": {
+            "name": "Rumbo (grados)"
+          }
+        }
+      },
       "rain_this_hour": {
         "name": "Lluvia esta hora"
       },
@@ -433,15 +447,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Radar",
-        "description": "Cómo se ve el radar de MeteoGalicia en cada ubicación. Vale para todas las ubicaciones.",
+        "title": "Radar y rayos",
+        "description": "Cómo se ve el radar de MeteoGalicia y hasta qué distancia cuenta un rayo. Vale para todas las ubicaciones.",
         "data": {
           "radar_hours": "Periodo de la animación",
-          "radar_zoom": "Encuadre"
+          "radar_zoom": "Encuadre",
+          "lightning_radius": "Rayos cercanos hasta"
         },
         "data_description": {
           "radar_hours": "Horas de radar que se animan. Con más horas, la animación va a saltos más grandes para no pesar demasiado.",
-          "radar_zoom": "Zona alrededor de cada ubicación, o toda Galicia."
+          "radar_zoom": "Zona alrededor de cada ubicación, o toda Galicia.",
+          "lightning_radius": "Un rayo cuenta para los sensores de una ubicación si cae a esta distancia o menos."
         }
       }
     }
@@ -460,6 +476,14 @@
         "50": "50 km alrededor",
         "100": "100 km alrededor",
         "galicia": "Toda Galicia"
+      }
+    },
+    "lightning_radius": {
+      "options": {
+        "10": "10 km",
+        "25": "25 km",
+        "50": "50 km",
+        "100": "100 km"
       }
     }
   },
@@ -508,6 +532,9 @@
     },
     "rain_forecast_no_frames": {
       "message": "No se pudo descargar ningún mapa de la lluvia prevista."
+    },
+    "lightning_update_failed": {
+      "message": "No se pudieron consultar los rayos: {error}"
     }
   },
   "issues": {

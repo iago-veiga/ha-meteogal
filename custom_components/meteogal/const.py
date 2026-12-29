@@ -30,3 +30,8 @@ DEFAULT_RADAR_HOURS: Final = "2"
 ZOOM_GALICIA: Final = "galicia"
 RADAR_ZOOMS: Final = ("50", "100", ZOOM_GALICIA)
 DEFAULT_RADAR_ZOOM: Final = "100"
+
+# Hasta qué distancia (km) un rayo cuenta como cercano (entrada MeteoGal).
+CONF_LIGHTNING_RADIUS: Final = "lightning_radius"
+LIGHTNING_RADII: Final = ("10", "25", "50", "100")
+DEFAULT_LIGHTNING_RADIUS: Final = "50"

@@ -11,6 +11,7 @@ Esta carpeta es la documentación **técnica**: cómo funciona cada parte, con l
 | [Modelo WRF](wrf.md) | Racha prevista y respaldo de viento, humedad y presión: fuente, validación y límites |
 | [Avisos](avisos.md) | Avisos por concello, su comentario y la acción `meteogal.get_warnings` |
 | [Radar](radar.md) | De dónde sale, cómo se dibuja, la zona lejana y el umbral validado |
+| [Rayos](rayos.md) | El servicio de rayos, qué se ha comprobado de él y qué falta por medir |
 | [Estación y cámara](estaciones.md) | Sensores de estación, el día local frente al día UTC y la reparación |
 | [Calidad del aire](calidad-aire.md) | Estaciones, predicción y modelo, con su validación |
 | [Servicios de MeteoGalicia](api.md) | Los clientes de la API y lo que devuelve cada servicio |

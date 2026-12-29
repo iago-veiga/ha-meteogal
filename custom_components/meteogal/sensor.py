@@ -44,6 +44,7 @@ from .const import ATTRIBUTION, CONF_AIR_STATION_ID
 from .coordinator import (
     AirStationCoordinator,
     AirStationData,
+    LightningCoordinator,
     StationCoordinator,
     StationData,
 )
@@ -58,6 +59,7 @@ from .entity import (
     rain,
 )
 from .geo import distance_km
+from .lightning import NearbyStrike, nearby
 from .station import SENSORS, TODAY, StationSensor, clean, sensor_keys
 from .warnings import (
     LEVEL_OPTIONS,
@@ -101,6 +103,17 @@ async def async_setup_entry(
                 SnowLevelSensor(meteosix, subentry, "snow_level"),
             ]
         async_add_entities(entities, config_subentry_id=subentry_id)
+
+    lightning = entry.runtime_data.lightning
+    for subentry_id in entry.runtime_data.locations:
+        subentry = entry.subentries[subentry_id]
+        async_add_entities(
+            [
+                LightningCountSensor(lightning, subentry, "lightning_count"),
+                LightningDistanceSensor(lightning, subentry, "lightning_distance"),
+            ],
+            config_subentry_id=subentry_id,
+        )
 
     for subentry_id, marine in entry.runtime_data.marine.items():
         async_add_entities(
@@ -382,6 +395,67 @@ class WarningCountSensor(WarningsEntity, SensorEntity):
     @property
     def native_value(self) -> int:
         return len(self._select(self._all_warnings, dt_util.now()))
+
+
+class LightningEntity(CoordinatorEntity[LightningCoordinator]):
+    """Entidad de los rayos cercanos a una ubicación en la última hora."""
+
+    _attr_has_entity_name = True
+    _attr_attribution = ATTRIBUTION
+
+    def __init__(
+        self, coordinator: LightningCoordinator, subentry: ConfigSubentry, key: str
+    ) -> None:
+        super().__init__(coordinator)
+        self._location = subentry.data[CONF_LATITUDE], subentry.data[CONF_LONGITUDE]
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{subentry.subentry_id}_{key}"
+        self._attr_device_info = location_device(subentry)
+
+    @property
+    def _strikes(self) -> list[NearbyStrike]:
+        return nearby(
+            self.coordinator.data or [],
+            *self._location,
+            self.coordinator.radius,
+            dt_util.utcnow(),
+        )
+
+
+class LightningCountSensor(LightningEntity, SensorEntity):
+    """Número de rayos cercanos en la última hora."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self) -> int:
+        return len(self._strikes)
+
+
+class LightningDistanceSensor(LightningEntity, SensorEntity):
+    """Distancia del último rayo cercano, con su hora y su rumbo. Desconocido sin
+    rayos cercanos en la última hora."""
+
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfLength.KILOMETERS
+    _attr_suggested_display_precision = 0
+
+    @property
+    def native_value(self) -> float | None:
+        strikes = self._strikes
+        return round(strikes[-1].distance, 1) if strikes else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        strikes = self._strikes
+        if not strikes:
+            return {}
+        last = strikes[-1]
+        return {
+            "time": dt_util.as_local(last.time).isoformat(),
+            "azimuth": round(last.azimuth),
+        }
 
 
 class RainThisHourSensor(MeteoSixEntity, SensorEntity):

@@ -247,6 +247,20 @@
       "upcoming_warnings": {
         "name": "Upcoming warnings"
       },
+      "lightning_count": {
+        "name": "Nearby lightning strikes"
+      },
+      "lightning_distance": {
+        "name": "Last lightning strike distance",
+        "state_attributes": {
+          "time": {
+            "name": "Time"
+          },
+          "azimuth": {
+            "name": "Bearing (degrees)"
+          }
+        }
+      },
       "rain_this_hour": {
         "name": "Rain this hour"
       },
@@ -433,15 +447,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Radar",
-        "description": "How the MeteoGalicia radar looks for each location. Applies to all locations.",
+        "title": "Radar and lightning",
+        "description": "How the MeteoGalicia radar looks and how far away a lightning strike still counts. Applies to all locations.",
         "data": {
           "radar_hours": "Animation period",
-          "radar_zoom": "Framing"
+          "radar_zoom": "Framing",
+          "lightning_radius": "Nearby lightning up to"
         },
         "data_description": {
           "radar_hours": "Hours of radar to animate. With more hours, the animation takes bigger steps so it doesn't get too heavy.",
-          "radar_zoom": "Area around each location, or all of Galicia."
+          "radar_zoom": "Area around each location, or all of Galicia.",
+          "lightning_radius": "A strike counts for a location's sensors if it lands within this distance."
         }
       }
     }
@@ -460,6 +476,14 @@
         "50": "50 km around",
         "100": "100 km around",
         "galicia": "All of Galicia"
+      }
+    },
+    "lightning_radius": {
+      "options": {
+        "10": "10 km",
+        "25": "25 km",
+        "50": "50 km",
+        "100": "100 km"
       }
     }
   },
@@ -508,6 +532,9 @@
     },
     "rain_forecast_no_frames": {
       "message": "No rain forecast map could be downloaded."
+    },
+    "lightning_update_failed": {
+      "message": "Could not fetch lightning strikes: {error}"
     }
   },
   "issues": {

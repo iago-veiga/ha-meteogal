@@ -245,6 +245,17 @@ class Camera:
 
 
 @dataclass(frozen=True, slots=True)
+class LightningStrike:
+    """Un rayo a tierra (`jsonRaios`). `time` en UTC; `peak_current`, la intensidad
+    con su signo, tal cual la da la API (sin unidad en la respuesta)."""
+
+    time: datetime
+    latitude: float
+    longitude: float
+    peak_current: float | None
+
+
+@dataclass(frozen=True, slots=True)
 class AirStation:
     """Estación de la Rede de Calidade do Aire (`jsonEstacionesCaire`).
 

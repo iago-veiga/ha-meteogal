@@ -143,6 +143,17 @@ def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * _EARTH_RADIUS_KM * math.asin(math.sqrt(a))
 
 
+def bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Rumbo en grados (0 norte, 90 este) para ir del primer punto al segundo."""
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dlambda = math.radians(lon2 - lon1)
+    y = math.sin(dlambda) * math.cos(phi2)
+    x = math.cos(phi1) * math.sin(phi2) - math.sin(phi1) * math.cos(phi2) * math.cos(
+        dlambda
+    )
+    return math.degrees(math.atan2(y, x)) % 360
+
+
 def _area(concello_id: int | None, polygons: Sequence[_Polygon]) -> _Area:
     lons = [point[0] for polygon in polygons for point in polygon[0]]
     lats = [point[1] for polygon in polygons for point in polygon[0]]

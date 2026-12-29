@@ -26,6 +26,7 @@ from .coordinator import (
     AirModelCoordinator,
     AirStationCoordinator,
     CameraCoordinator,
+    LightningCoordinator,
     LocationCoordinator,
     MarineCoordinator,
     MeteoSixCoordinator,
@@ -66,6 +67,8 @@ class MeteoGalData:
     rain_forecast: RainForecastCoordinator
     # Avisos de cada zona marítima, por id de subentrada.
     marine: dict[str, MarineCoordinator]
+    # Rayos de la última hora, para todas las ubicaciones.
+    lightning: LightningCoordinator
 
 
 type MeteoGalConfigEntry = ConfigEntry[MeteoGalData]
@@ -130,6 +133,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> 
     await wrf.async_refresh()
     rain_forecast = RainForecastCoordinator(hass, entry, locations, WrfClient(session))
     await rain_forecast.async_refresh()
+    # Rayos, complemento como el radar.
+    lightning = LightningCoordinator(hass, entry, client)
+    await lightning.async_refresh()
     # Zonas marítimas: si el RSS falla, sus avisos quedan no disponibles y lo demás
     # arranca igual.
     marine = {
@@ -151,6 +157,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> 
         wrf=wrf,
         rain_forecast=rain_forecast,
         marine=marine,
+        lightning=lightning,
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
