@@ -30,6 +30,8 @@ Según MeteoGalicia, la red sitúa los rayos a tierra con 500 m de precisión me
 
 ## Pendiente de validar
 
-**Con cuánto retraso se publican.** La red los detecta en tiempo real, pero no se ha podido medir cuánto tarda este servicio (el 2026-12-29 no hubo rayos). Si fuese más de una hora, los sensores no servirían como están. Para medirlo en una tormenta, el registro de depuración dice en cada consulta con rayos nuevos de hace cuánto es el último («3 rayos nuevos; el último, de hace 0:07:12»); incluye hasta 5 minutos de espera entre consultas.
+**Con cuánto retraso se publican.** La red los detecta en tiempo real, pero no se ha podido medir cuánto tarda este servicio (el 2026-12-29 no hubo rayos). Si fuese más de una hora, los sensores no servirían como están. Para medirlo hay que dejar en marcha durante una tormenta `scripts/measure_lightning_delay.py`, que pregunta cada minuto, apunta lo que tarda en aparecer cada rayo y al final da la mediana, el percentil 90 y cuántos pasan de una hora. No hace falta instalar nada en Home Assistant.
+
+Con MeteoGal instalado, el registro de depuración también dice en cada consulta con rayos nuevos de hace cuánto es el último («3 rayos nuevos; el último, de hace 0:07:12»); incluye hasta 5 minutos de espera entre consultas.
 
 Hasta entonces, **no es un aviso de seguridad**: puede llegar tarde y no ve todos los rayos.
