@@ -56,3 +56,4 @@ Comprobado el 2026-10-11 con las 154 estaciones de MeteoGalicia durante 41 días
 
 - Repetir con más meses (en invierno la lluvia es más frontal y la nieve cambia la reflectividad).
 - Comprobar la posición real del radar.
+- Proyectar la lluvia 30–60 minutos a partir de su movimiento: en estudio, sin nada en la integración. `scripts/measure_radar_projection.py` mide si acierta, con días pasados, y la compara con el WRF y con avisar por cercanía.
