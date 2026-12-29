@@ -62,11 +62,12 @@ En el paso de confirmación, cada estación de la lista lleva lo que le falta de
 | «sin viento» | La lectura no trae `VV_AVG_10m` (113 de 166 lo miden, 2026-09-28) |
 | «sin presión» | La lectura no trae `PRED_AVG_1.5m` (109 de 166) |
 | «sin viento ni presión» | Las dos |
+| «colaboradora» | La lista de estaciones la da con `rede: COLAB` y no `METEO` (12 de 167, 2026-12-29). Va delante de las demás marcas |
 | «sin datos ahora» | No está en la lectura, o su lectura va más de 1 h por detrás de la más reciente de todas. Se compara con esa y no con el reloj, para no marcarlas todas si MeteoGalicia va con retraso. El 2026-09-28, Marroxo y Serra do Faro, sin enviar desde el 19 y el 23 |
 
 Se mira si llega el código, aunque su valor sea 0: importa que la estación lo mida. Temperatura, humedad y lluvia no se marcan porque las miden casi todas (165–166).
 
-**Estación propuesta:** sigue siendo la más cercana. Si le falta algo, un aviso en la descripción del paso nombra la siguiente más cercana que lo da y envía datos: «La estación más cercana, Coruña-Torre de Hércules, no mide viento ni presión. Coruña-Dique (3,5 km) sí.» Solo sale cuando la estación elegida en el formulario es la más cercana: al reconfigurar con otra ya elegida, no.
+**Estación propuesta:** sigue siendo la más cercana, también si es colaboradora: el 2026-12-29 las 12 enviaban datos (una, Vilarmaior, con 3 horas de retraso). Si le falta algo, un aviso en la descripción del paso nombra la siguiente más cercana que lo da y envía datos: «La estación más cercana, Coruña-Torre de Hércules, no mide viento ni presión. Coruña-Dique (3,5 km) sí.» Solo sale cuando la estación elegida en el formulario es la más cercana: al reconfigurar con otra ya elegida, no.
 
 Si la lectura de todas falla, la lista queda sin marcas y sin aviso: es una ayuda, no bloquea nada. Textos en gl, es y en, construidos en `config_flow.py` porque las opciones de un desplegable dinámico no pasan por las traducciones de HA.
 

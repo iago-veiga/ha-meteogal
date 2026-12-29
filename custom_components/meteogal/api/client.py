@@ -55,6 +55,9 @@ MISSING = -9999
 # 3 erróneo y 9 no registrado.
 VALID_CODES = frozenset({0, 1, 5})
 
+# `rede` de las estaciones de colaboradores; las de MeteoGalicia llevan `METEO`.
+PARTNER_NETWORK = "COLAB"
+
 
 class MeteoGalClient:
     """Cliente de los endpoints públicos de MeteoGalicia.
@@ -305,6 +308,7 @@ def _parse_stations(data: Any) -> list[Station]:
             latitude=float(item["lat"]),
             longitude=float(item["lon"]),
             altitude=_float(item.get("altitude")),
+            partner=item.get("rede") == PARTNER_NETWORK,
         )
         for item in data["listaEstacionsMeteo"]
     ]
