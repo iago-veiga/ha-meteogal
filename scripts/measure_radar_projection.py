@@ -25,6 +25,9 @@ Necesita el entorno de los tests (requirements_test.txt). Las pasadas se guardan
 `--cache`: repetir con los mismos días no descarga nada.
 
 Uso: python scripts/measure_radar_projection.py 2026-12-19 2026-12-21
+
+Con `--save-wrf N` no mide: guarda en `--cache` el WRF de los últimos N días completos,
+para poder comparar más adelante, cuando MeteoGalicia ya no lo tenga.
 """
 
 from __future__ import annotations
@@ -262,6 +265,21 @@ async def load(
     )
 
 
+async def save_wrf(days: int, cache: Path) -> int:
+    """Guarda el WRF de los últimos días completos. Devuelve cuántas horas faltan."""
+    cache.mkdir(parents=True, exist_ok=True)
+    today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    hours = [today - timedelta(hours=n) for n in range(24 * days, 0, -1)]
+    async with aiohttp.ClientSession() as session:
+        source = Source(session, cache)
+        got = await asyncio.gather(*map(source.wrf, hours))
+    missing = [h for h, field in zip(hours, got, strict=True) if field is None]
+    print(f"WRF: {len(hours) - len(missing)} de {len(hours)} horas guardadas")
+    for day in sorted({hour.date() for hour in missing}):
+        print(f"  {day}: faltan {sum(hour.date() == day for hour in missing)}")
+    return len(missing)
+
+
 async def main(days: list[date], cache: Path) -> None:
     cache.mkdir(parents=True, exist_ok=True)
     total: Counter[tuple[Key, str]] = Counter()
@@ -301,9 +319,15 @@ async def main(days: list[date], cache: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("days", nargs="+", type=date.fromisoformat, help="AAAA-MM-DD")
+    parser.add_argument("days", nargs="*", type=date.fromisoformat, help="AAAA-MM-DD")
     parser.add_argument(
         "--cache", type=Path, default=Path.home() / ".cache" / "meteogal-radar"
     )
+    parser.add_argument("--save-wrf", type=int, metavar="N", help="días; no mide")
     args = parser.parse_args()
+    if args.save_wrf:
+        asyncio.run(save_wrf(args.save_wrf, args.cache))
+        sys.exit()
+    if not args.days:
+        parser.error("faltan los días que medir")
     asyncio.run(main(args.days, args.cache))
