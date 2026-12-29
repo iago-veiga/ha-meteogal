@@ -21,7 +21,10 @@ class Concello:
 
 @dataclass(frozen=True, slots=True)
 class Station:
-    """Estación meteorológica."""
+    """Estación meteorológica.
+
+    `partner`: de la red de colaboradores (`rede: COLAB`), no de MeteoGalicia.
+    """
 
     id: int
     name: str
@@ -30,6 +33,7 @@ class Station:
     latitude: float
     longitude: float
     altitude: float | None
+    partner: bool = False
 
 
 @dataclass(frozen=True, slots=True)
