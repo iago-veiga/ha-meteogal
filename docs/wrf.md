@@ -55,3 +55,7 @@ Son 13 días de otoño en 6 estaciones; MeteoSIX se consultó en el centro del c
 - Es una previsión de 4 km: no ve el relieve fino. Las rachas locales fuertes (valles, montaña) se le escapan.
 - Dos pasadas al día: entre una y otra, la previsión no cambia. No se ha medido cuánto tarda en publicarse cada pasada; MeteoGal mira el catálogo cada hora.
 - El THREDDS cambió de dirección una vez en 15 años; si vuelve a cambiar, el modelo queda sin datos y el resto de MeteoGal sigue (ver el aviso en el README).
+
+## Probabilidad de lluvia por horas (en prueba)
+
+La integración no la da todavía. `scripts/measure_rain_probability.py` guarda a diario el WRF por conjuntos (`wrf_ens_2d_04km`, 21 previsiones de la misma pasada) y la lluvia medida por las estaciones, y comprueba si la proporción de previsiones con lluvia sirve como probabilidad. MeteoGalicia solo conserva las tres últimas pasadas.
