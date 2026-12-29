@@ -9,6 +9,7 @@ Al terminar (o con Ctrl+C) resume: si casi todos tardan bastante menos de una ho
 ventana de los sensores sirve como está.
 
 Uso: python scripts/measure_lightning_delay.py --hours 6 --csv retraso.csv
+Con `--summary` no pregunta nada: resume lo que ya hay en el CSV.
 """
 
 from __future__ import annotations
@@ -107,7 +108,12 @@ if __name__ == "__main__":
     parser.add_argument("--hours", type=float, default=6)
     parser.add_argument("--interval", type=float, default=60, help="segundos")
     parser.add_argument("--csv", type=Path, default=Path("retraso-rayos.csv"))
+    parser.add_argument("--summary", action="store_true", help="solo resumir el CSV")
     args = parser.parse_args()
+    if args.summary:
+        with args.csv.open(encoding="utf-8") as saved:
+            print(summary([float(r["retraso_min"]) for r in csv.DictReader(saved)]))
+        sys.exit()
     found: list[float] = []
     with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(main(args.hours, args.interval, args.csv, found))
