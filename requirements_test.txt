@@ -1,3 +1,6 @@
 pytest-homeassistant-custom-component==0.13.366
 ruff
 mypy==2.3.1
+# La que fija Home Assistant 2026.9: el paquete de tests no la fija y con la 10 falla
+# todo (recover_adapter). Se quita al subir de versión si ya no hace falta.
+habluetooth==6.26.11
