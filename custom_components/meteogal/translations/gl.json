@@ -247,6 +247,20 @@
       "upcoming_warnings": {
         "name": "Avisos próximos"
       },
+      "lightning_count": {
+        "name": "Raios próximos"
+      },
+      "lightning_distance": {
+        "name": "Distancia do último raio",
+        "state_attributes": {
+          "time": {
+            "name": "Hora"
+          },
+          "azimuth": {
+            "name": "Rumbo (graos)"
+          }
+        }
+      },
       "rain_this_hour": {
         "name": "Choiva esta hora"
       },
@@ -433,15 +447,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Radar",
-        "description": "Como se ve o radar de MeteoGalicia en cada localización. Vale para todas as localizacións.",
+        "title": "Radar e raios",
+        "description": "Como se ve o radar de MeteoGalicia e ata que distancia conta un raio. Vale para todas as localizacións.",
         "data": {
           "radar_hours": "Período da animación",
-          "radar_zoom": "Encadre"
+          "radar_zoom": "Encadre",
+          "lightning_radius": "Raios próximos ata"
         },
         "data_description": {
           "radar_hours": "Horas de radar que se animan. Con máis horas, a animación vai a chanzos máis grandes para non pesar de máis.",
-          "radar_zoom": "Zona arredor de cada localización, ou toda Galicia."
+          "radar_zoom": "Zona arredor de cada localización, ou toda Galicia.",
+          "lightning_radius": "Un raio conta para os sensores dunha localización se cae a esta distancia ou menos."
         }
       }
     }
@@ -460,6 +476,14 @@
         "50": "50 km arredor",
         "100": "100 km arredor",
         "galicia": "Toda Galicia"
+      }
+    },
+    "lightning_radius": {
+      "options": {
+        "10": "10 km",
+        "25": "25 km",
+        "50": "50 km",
+        "100": "100 km"
       }
     }
   },
@@ -508,6 +532,9 @@
     },
     "rain_forecast_no_frames": {
       "message": "Non se puido descargar ningún mapa da choiva prevista."
+    },
+    "lightning_update_failed": {
+      "message": "Non se puideron consultar os raios: {error}"
     }
   },
   "issues": {

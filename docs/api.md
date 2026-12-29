@@ -20,6 +20,7 @@ Base `https://servizos.meteogalicia.gal/mgrss`.
 | `get_station_day(id)` | `datosDiariosEstacionsMeteo?idEst=` | Acumulados y extremos del día UTC de una estación |
 | `get_station_hours(id, n)` | `ultimosHorariosEstacions?idEst=&numHoras=` | Las últimas `n` horas de una estación (hora del final, en UTC) |
 | `get_cameras()` | `jsonCamaras` | Las 33 cámaras con coordenadas, concello y su última foto |
+| `get_lightning(since)` | `jsonRaios?data=dd/mm/aaaa HH:MM` | Rayos a tierra desde esa hora UTC hasta el final de ese día ([rayos.md](rayos.md)) |
 | `get_air_stations()` | `caire/jsonEstacionesCaire` | Estaciones de la Rede de Calidade do Aire: coordenadas, concello, tipo (tráfico, industrial, fondo) ([calidad-aire.md](calidad-aire.md)) |
 | `get_air_indexes()` | `caire/jsonICAActual` | ICA actual de todas las estaciones, en una petición |
 | `get_air_measurements(id)` | `caire/jsonDatosActualesEstacion?idEstacion=` | Medidas actuales de una estación de aire (sin las marcadas como desactivadas o en mantenimiento) |

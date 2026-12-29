@@ -177,11 +177,17 @@ async def test_options(hass: HomeAssistant, aioclient_mock) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"radar_hours": "6", "radar_zoom": "galicia"}
+        result["flow_id"],
+        {"radar_hours": "6", "radar_zoom": "galicia", "lightning_radius": "25"},
     )
     await hass.async_block_till_done()
 
-    assert entry.options == {"radar_hours": "6", "radar_zoom": "galicia"}
+    assert entry.options == {
+        "radar_hours": "6",
+        "radar_zoom": "galicia",
+        "lightning_radius": "25",
+    }
+    assert entry.runtime_data.lightning.radius == 25
     radar = entry.runtime_data.radar
     # 6 h, una pasada cada 30 min: 13 pasadas, de 14:45 a 20:45.
     assert (radar.period, radar.step) == (timedelta(hours=6), timedelta(minutes=30))

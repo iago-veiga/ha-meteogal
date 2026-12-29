@@ -29,6 +29,7 @@ MeteoGal is a custom Home Assistant integration (HACS) for **MeteoGalicia**, the
 | Ver el tiempo de tu concello | Entidad `weather` con el estado actual, previsión de 8–9 días y por horas, con rachas de viento | Nada |
 | Enterarte de los avisos | Nivel de aviso vigente y próximo (amarillo, naranja, rojo) con la descripción de MeteoGalicia, y una acción con todos | Nada |
 | Ver llegar la lluvia | Radar animado de las últimas horas y mapa animado de la lluvia prevista para las próximas 6, centrados en tu casa | Nada |
+| Saber si caen rayos cerca | Rayos en la última hora cerca de tu ubicación y a qué distancia cayó el último | Nada |
 | Usar lo que se mide cerca | Sensores de la estación más cercana: temperatura, lluvia, viento, humedad, presión, radiación, agua del puerto… | Nada |
 | Saber cómo está el aire | Calidad del aire ahora y sensores de PM2,5, PM10, NO₂ y ozono | Nada |
 | Mirar una cámara | Última foto de una cámara de MeteoGalicia | Nada |
@@ -50,7 +51,7 @@ Después, [pon el radar y los avisos en tu panel](#ejemplos) y, si quieres, aña
 
 - [Qué obtienes](#qué-obtienes) e [inicio rápido](#inicio-rápido)
 - [Requisitos](#requisitos), [instalación](#instalación) y [configuración](#configuración), con [todas las opciones](#todas-las-opciones)
-- [Qué ofrece](#qué-ofrece): [el tiempo](#el-tiempo), [avisos](#avisos), [radar](#radar), [estación](#estación), [cámara](#cámara), [calidad del aire](#calidad-del-aire), [MeteoSIX](#clave-de-meteosix-opcional) y [acciones](#acciones)
+- [Qué ofrece](#qué-ofrece): [el tiempo](#el-tiempo), [avisos](#avisos), [radar](#radar), [rayos](#rayos), [estación](#estación), [cámara](#cámara), [calidad del aire](#calidad-del-aire), [MeteoSIX](#clave-de-meteosix-opcional) y [acciones](#acciones)
 - [Ejemplos](#ejemplos) (y un [panel completo](docs/panel.md)) y [cada cuánto se actualiza](#cada-cuánto-se-actualiza)
 - [Privacidad](#privacidad), [limitaciones](#limitaciones), [problemas frecuentes](#problemas-frecuentes) y [ayuda](#ayuda-y-comunidad)
 - [Quitar MeteoGal](#quitar-meteogal)
@@ -109,7 +110,7 @@ Estación meteorológica
 
 La más cercana sigue siendo la propuesta: suele parecerse más en temperatura y lluvia. Si quieres también el viento y la presión, elige otra; o quédate con ella: la entidad del tiempo tomará viento y presión de MeteoSIX, si tienes clave. Las marcas salen de la última lectura de cada estación: una que tenga ese día el anemómetro averiado saldrá «sin viento».
 
-Para añadir más ubicaciones o cambiar una, entra en la integración y usa **Añadir ubicación** o **Cambiar ubicación** (con los mismos dos pasos; si no cambias de concello, se respeta lo que tenías elegido). Las opciones del radar están en **Configurar** y la clave de MeteoSIX en **Reconfigurar**: resumen en [todas las opciones](#todas-las-opciones).
+Para añadir más ubicaciones o cambiar una, entra en la integración y usa **Añadir ubicación** o **Cambiar ubicación** (con los mismos dos pasos; si no cambias de concello, se respeta lo que tenías elegido). Las opciones del radar y de los rayos están en **Configurar** y la clave de MeteoSIX en **Reconfigurar**: resumen en [todas las opciones](#todas-las-opciones).
 
 ## Todas las opciones
 
@@ -124,6 +125,7 @@ Para añadir más ubicaciones o cambiar una, entra en la integración y usa **A�
 | **Añadir zona marítima** | Zona | Mariña luguesa, Coruña Noroeste, Costa da Morte o Rías Baixas | La que baña alguna de tus ubicaciones |
 | Entrada MeteoGal → **Configurar** | Periodo de la animación del radar | 1, 2, 3 o 6 horas | 2 horas |
 | Entrada MeteoGal → **Configurar** | Encuadre del radar | 50 km, 100 km, toda Galicia | 100 km |
+| Entrada MeteoGal → **Configurar** | Rayos cercanos hasta | 10, 25, 50 o 100 km | 50 km |
 | Entrada MeteoGal → **Reconfigurar** | Clave de MeteoSIX | Clave o vacío | Sin clave |
 
 Además, en cada entidad puedes activar las que vienen desactivadas (Ajustes → Entidades).
@@ -141,6 +143,8 @@ Cada ubicación que configures es un dispositivo con el nombre oficial de su con
 | `image.a_coruna_radar` | Radar animado de las últimas horas | — | Activada |
 | `image.a_coruna_radar_ultima_pasada` | Última pasada del radar, fija | — | Desactivada |
 | `image.a_coruna_prevision_de_lluvia` | Lluvia prevista por el modelo WRF para las próximas 6 horas, animada | — | Activada |
+| `sensor.a_coruna_rayos_cercanos` | Rayos en la última hora cerca de la ubicación ([detalle](#rayos)) | — | Activada |
+| `sensor.a_coruna_distancia_del_ultimo_rayo` | Distancia del último de ellos | — | Activada |
 | `sensor.a_coruna_temperatura`, `…_lluvia_hoy`… | Lo medido en la estación elegida ([lista](#estación)) | Estación | Según el sensor |
 | `image.a_coruna_camara` | Última foto de la cámara elegida | Cámara | Activada |
 | `sensor.a_coruna_calidad_del_aire` | Calidad del aire ahora: de la estación de aire o, si no, de la predicción de MeteoGalicia ([detalle](#calidad-del-aire)) | — | Activada |
@@ -229,6 +233,17 @@ MeteoGalicia no asigna los avisos de viento en el mar y de olas a ningún concel
 ![Radar en el este de Ourense: la zona a más de 100 km del radar, rayada](docs/images/radar-lejos.png)
 
 Detalle en [docs/radar.md](docs/radar.md).
+
+## Rayos
+
+De la red de detección de rayos de MeteoGalicia, sin clave:
+
+- `sensor.<ubicación>_rayos_cercanos`: cuántos rayos han caído en la última hora a **50 km o menos** de tu ubicación. La distancia se cambia en **Configurar**: 10, 25, 50 o 100 km.
+- `sensor.<ubicación>_distancia_del_ultimo_rayo`: a cuántos km cayó el último de ellos, con su hora y su rumbo (0 norte, 90 este) en los atributos. Sin rayos cercanos en la última hora, «Desconocido».
+
+Solo cuentan los rayos **que caen a tierra**, no los que saltan entre nubes. **No lo uses como aviso de seguridad:** no se sabe con cuánto retraso publica MeteoGalicia los rayos y la red no los detecta todos. Si oyes truenos, ponte a cubierto digan lo que digan los sensores.
+
+Detalle en [docs/rayos.md](docs/rayos.md).
 
 ## Estación
 
@@ -493,6 +508,7 @@ MeteoGal consulta a MeteoGalicia cada cierto tiempo; no hay nada que configurar.
 | MeteoSIX (con clave) | 1 hora (el modelo sale una o dos veces al día) | Previsión por horas de todas las ubicaciones, en una petición | Se sigue con los datos públicos |
 | Modelo WRF (racha y respaldo) | Mira el catálogo cada hora; hay dos pasadas al día (00 y 12 UTC) y solo descarga si hay una nueva | Racha, viento, humedad y presión de las próximas ~84 horas en tu punto | Se sigue con la última pasada; sin ninguna, la racha queda vacía y el resto como sin el modelo |
 | Radar | Mira cada 5 minutos; hay pasada nueva cada 10 | Solo descarga las pasadas nuevas | Las imágenes del radar quedan «No disponible»; el resto sigue |
+| Rayos | 5 minutos | Los rayos de la última hora de toda la red, en una petición | Sus sensores quedan «No disponible», no a cero |
 | Previsión de lluvia (WRF) | Cada hora | Un mapa por hora prevista (6) y ubicación; solo pide los nuevos al avanzar la hora | Se sigue con la última animación; sin ninguna, la imagen queda «No disponible» |
 | Cámaras | 5 minutos | Hora y dirección de la última foto | La imagen queda «No disponible» |
 | Calidad del aire: estaciones | 30 minutos (publican cada hora) | Índice de todas las estaciones y medidas de las elegidas | El nivel sale de la predicción del concello; los contaminantes quedan «No disponible» |
@@ -506,7 +522,7 @@ MeteoGal no usa ningún servidor intermedio, no pide cuenta y no envía datos a 
 
 | Qué | A qué servicio | Qué se envía |
 |---|---|---|
-| Previsión, avisos, estaciones, cámaras y calidad del aire | `servizos.meteogalicia.gal` (servicios públicos) | El código de tu concello y, a veces, el de una estación. **No tus coordenadas** |
+| Previsión, avisos, estaciones, cámaras, rayos y calidad del aire | `servizos.meteogalicia.gal` (servicios públicos) | El código de tu concello y, a veces, el de una estación. **No tus coordenadas** |
 | Modelo WRF y modelo de calidad del aire | `thredds.meteogalicia.gal` | Las coordenadas de tu ubicación, con 4 decimales |
 | Previsión de lluvia | `thredds.meteogalicia.gal` | El mismo recuadro que el radar |
 | Radar | `thredds.meteogalicia.gal` | Un recuadro de 50 km o 100 km **centrado en tu ubicación** (con el encuadre de toda Galicia, siempre el mismo) |
@@ -523,6 +539,7 @@ La clave de MeteoSIX se guarda en la configuración de Home Assistant, como cual
 - **La estación no está en tu casa:** mide donde está (a 6 km de mediana del centro de cada concello, hasta 18 km). Por eso su uso en el tiempo actual es opcional.
 - **Previsión de lluvia:** es del modelo WRF de 4 km. Avisa de en torno a la mitad de las horas de lluvia y acierta entre un tercio y la mitad de lo que avisa (2 semanas de otoño, 6 estaciones); no se ha medido en invierno.
 - **Radar:** muestra lo observado, no lo que va a llover. A más de 100 km del radar (el este de Ourense y Lugo) se le escapa en torno a una de cada tres lluvias moderadas, y la lluvia débil (el orballo) la ve poco en cualquier sitio: de la lluvia de 0,1 a 0,5 mm/h detecta una de cada cinco.
+- **Rayos:** solo los que caen a tierra, y con un retraso que aún no se ha medido. No valen como aviso de seguridad.
 - **Calidad del aire sin estación cerca:** el nivel sale de una predicción, no de una medida, y es el máximo de hoy. Acierta el nivel en el 65 % de los casos; el modelo en tu punto, en el 49 %. No se usan sus concentraciones: las partículas y el SO₂ no se parecen a lo medido.
 
 ## Problemas frecuentes
@@ -554,7 +571,7 @@ Para ver qué pasa por dentro, activa el registro de depuración: Ajustes → Di
 - **¿Quieres colaborar?** Lee [CONTRIBUTING.md](CONTRIBUTING.md): se agradecen datos de otros concellos y traducciones.
 - **¿Un problema de seguridad?** Avisa en privado, como explica [SECURITY.md](SECURITY.md).
 
-Los diagnósticos dicen, para cada fuente (previsión y avisos, estación, MeteoSIX, WRF, radar y cámara), si su última actualización fue bien, cuándo y con qué datos está trabajando (por ejemplo, la última lectura de la estación o cuántas horas da MeteoSIX). **No incluyen tu clave de MeteoSIX ni las coordenadas de tus ubicaciones**, que suelen ser tu casa: aparecen como `**REDACTED**`. Tampoco llevan imágenes.
+Los diagnósticos dicen, para cada fuente (previsión y avisos, estación, MeteoSIX, WRF, radar, rayos y cámara), si su última actualización fue bien, cuándo y con qué datos está trabajando (por ejemplo, la última lectura de la estación o cuántas horas da MeteoSIX). **No incluyen tu clave de MeteoSIX ni las coordenadas de tus ubicaciones**, que suelen ser tu casa: aparecen como `**REDACTED**`. Tampoco llevan imágenes.
 
 ## Quitar MeteoGal
 
@@ -570,7 +587,7 @@ Cómo funciona cada parte, con las decisiones tomadas y los datos con que se val
 
 - [Índice de la documentación](docs/README.md) y [diseño](docs/diseno.md): principios, estructura y decisiones.
 - [Panel de ejemplo](docs/panel.md) con todas las tarjetas.
-- [El tiempo](docs/weather.md), [modelo WRF](docs/wrf.md), [avisos](docs/avisos.md), [radar](docs/radar.md), [estación y cámara](docs/estaciones.md), [calidad del aire](docs/calidad-aire.md).
+- [El tiempo](docs/weather.md), [modelo WRF](docs/wrf.md), [avisos](docs/avisos.md), [radar](docs/radar.md), [rayos](docs/rayos.md), [estación y cámara](docs/estaciones.md), [calidad del aire](docs/calidad-aire.md).
 - [Servicios de MeteoGalicia](docs/api.md) que usa MeteoGal.
 - [Concello a partir de coordenadas](docs/concello-por-coordenadas.md) y [nombres de concello](docs/toponimos.md).
 

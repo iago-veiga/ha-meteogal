@@ -30,6 +30,7 @@ from .api import (
     ConcelloObservation,
     DailyForecast,
     HourlyForecast,
+    LightningStrike,
     MediumTermForecast,
     MeteoGalClient,
     MeteoGalError,
@@ -50,16 +51,19 @@ from .api.radar import RadarClient
 from .const import (
     CONF_AIR_STATION_ID,
     CONF_CONCELLO_ID,
+    CONF_LIGHTNING_RADIUS,
     CONF_RADAR_HOURS,
     CONF_RADAR_ZOOM,
     CONF_STATION_ID,
     CONF_ZONE_ID,
+    DEFAULT_LIGHTNING_RADIUS,
     DEFAULT_RADAR_HOURS,
     DEFAULT_RADAR_ZOOM,
     DOMAIN,
     ZOOM_GALICIA,
 )
 from .geo import load_polygons
+from .lightning import WINDOW
 from .radar import (
     Area,
     Marker,
@@ -658,6 +662,57 @@ class CameraCoordinator(TimestampDataUpdateCoordinator[dict[str, Camera]]):
         if camera := cameras.get(str(camera_id)):
             return camera
         return next((c for c in cameras.values() if str(c.id) == str(camera_id)), None)
+
+
+# La red detecta los rayos en tiempo real; no se sabe cuánto tarda en publicarlos
+# este servicio (docs/rayos.md).
+LIGHTNING_UPDATE_INTERVAL = timedelta(minutes=5)
+
+
+class LightningCoordinator(TimestampDataUpdateCoordinator[list[LightningStrike]]):
+    """Rayos de la última hora en toda la red. Una petición para todas las
+    ubicaciones, sin coordenadas."""
+
+    config_entry: MeteoGalConfigEntry
+
+    def __init__(
+        self, hass: HomeAssistant, entry: MeteoGalConfigEntry, client: MeteoGalClient
+    ) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} rayos",
+            update_interval=LIGHTNING_UPDATE_INTERVAL,
+        )
+        self.radius = int(
+            entry.options.get(CONF_LIGHTNING_RADIUS, DEFAULT_LIGHTNING_RADIUS)
+        )
+        self._client = client
+
+    async def _async_update_data(self) -> list[LightningStrike]:
+        now = dt_util.utcnow()
+        # Una petición por día UTC: justo después de medianoche hacen falta dos.
+        starts = [now - WINDOW]
+        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if starts[0] < midnight:
+            starts.append(midnight)
+        try:
+            days = await asyncio.gather(*map(self._client.get_lightning, starts))
+        except MeteoGalError as err:
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="lightning_update_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        strikes = [strike for day in days for strike in day]
+        if new := set(strikes) - set(self.data or []):
+            # Para medir con cuánto retraso se publican.
+            newest = max(strike.time for strike in new)
+            _LOGGER.debug(
+                "%d rayos nuevos; el último, de hace %s", len(new), now - newest
+            )
+        return strikes
 
 
 # CHIMERE sale una vez al día y la predicción diaria de aire también: cada hora se

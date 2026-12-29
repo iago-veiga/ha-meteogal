@@ -35,6 +35,7 @@ CONCELLOS = f"{BASE_URL}/predicion/adversos/jsonConcellosNivelMax.action"
 STATIONS = f"{BASE_URL}/observacion/listaEstacionsMeteo.action"
 OBSERVATION = f"{BASE_URL}/observacion/observacionConcellos.action"
 CAMERAS = f"{BASE_URL}/observacion/jsonCamaras.action"
+LIGHTNING = f"{BASE_URL}/observacion/jsonRaios.action"
 STATION_NOW = f"{BASE_URL}/observacion/ultimos10minEstacionsMeteo.action"
 STATION_DAY = f"{BASE_URL}/observacion/datosDiariosEstacionsMeteo.action"
 STATION_HOURS = f"{BASE_URL}/observacion/ultimosHorariosEstacions.action"
@@ -150,6 +151,11 @@ def mock_meteogalicia(
     )
     aioclient_mock.get(STATIONS, json=load("listaEstacionsMeteo.json"))
     aioclient_mock.get(CAMERAS, json=load("jsonCamaras.json"))
+    # Un día sin rayos.
+    aioclient_mock.get(
+        re.compile(re.escape(LIGHTNING) + r"\?"),
+        json={"raios": [{"listaRaios": [], "numRaiosGalicia": 0, "numRaiosTotal": 0}]},
+    )
     # Cualquier estación: lecturas reales de Coruña-Dique (2026-09-27, 21:40Z).
     aioclient_mock.get(
         re.compile(re.escape(STATION_NOW) + r"\?idEst="),

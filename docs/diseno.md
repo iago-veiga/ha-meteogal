@@ -43,7 +43,7 @@ Objetivo: **cero escritura**. Todo sale de unas coordenadas y el usuario solo co
   2. Confirmar lo deducido del punto: concello, estación (la más cercana, con lo que le falta a cada una), si la estación manda en el tiempo actual y cámara (la de la estación, si tiene).
 - **Reconfigurar una ubicación:** los mismos dos pasos, sin perder entidades. Si no cambia el concello, se respeta lo elegido.
 - **Clave de MeteoSIX:** en la entrada, con «Reconfigurar»; se comprueba antes de guardarla y, vacía, se quita. Si MeteoSIX deja de aceptarla, la reautenticación pide otra o permite quitarla.
-- **Opciones del radar** (periodo y encuadre): en «Configurar» de la entrada, para todas las ubicaciones.
+- **Opciones del radar** (periodo y encuadre) **y de los rayos** (distancia): en «Configurar» de la entrada, para todas las ubicaciones.
 - **Textos:** traducciones propias en gallego, castellano e inglés, tuteando. «Concello» en gallego y castellano; «municipality» en inglés.
 
 **Qué guarda cada ubicación (D7):** coordenadas, código INE del concello, estación (opcional), si la estación manda en el tiempo actual y cámara (opcional).
@@ -58,9 +58,9 @@ Objetivo: **cero escritura**. Todo sale de unas coordenadas y el usuario solo co
 | Pieza | Qué hace |
 |---|---|
 | `api/` | Clientes de MeteoGalicia, MeteoSIX, radar, CHIMERE y WRF, sin nada de HA |
-| `coordinator.py` | Un coordinador por ubicación (previsión, observación y avisos) y por estación; uno por entrada para MeteoSIX, radar, cámaras, calidad del aire y el modelo WRF |
+| `coordinator.py` | Un coordinador por ubicación (previsión, observación y avisos) y por estación; uno por entrada para MeteoSIX, radar, rayos, cámaras, calidad del aire y el modelo WRF |
 | `weather.py`, `sensor.py`, `image.py` | Entidades, todas en el dispositivo de su ubicación |
-| `radar.py`, `station.py`, `warnings.py`, `codes.py` | Lógica sin HA: dibujo del radar, sensores de estación, avisos y códigos de cielo |
+| `radar.py`, `lightning.py`, `station.py`, `warnings.py`, `codes.py` | Lógica sin HA: dibujo del radar, rayos cercanos, sensores de estación, avisos y códigos de cielo |
 | `repairs.py` | Aviso y arreglo cuando la estación meteorológica o la de aire deja de enviar |
 | `diagnostics.py` | Estado de cada fuente, sin clave ni coordenadas |
 

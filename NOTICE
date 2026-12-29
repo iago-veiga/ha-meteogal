@@ -25,7 +25,7 @@ docs/brand/ y custom_components/meteogal/brand/
 tests/api/fixtures/
   Respuestas reales de los servicios de MeteoGalicia (Xunta de Galicia),
   https://www.meteogalicia.gal, guardadas para los tests: servicios públicos
-  (previsión, observación, avisos, estaciones, cámaras y calidad del aire,
+  (previsión, observación, avisos, estaciones, cámaras, rayos y calidad del aire,
   conjunto 0055), MeteoSIX (conjunto 0274) y el modelo de calidad del aire
   CHIMERE y el modelo meteorológico WRF de 4 km del servidor THREDDS (conjunto
   0485), publicados como datos abiertos en https://abertos.xunta.gal.
