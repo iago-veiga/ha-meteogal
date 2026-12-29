@@ -90,7 +90,7 @@ O desde Ajustes → Dispositivos y servicios → **Añadir integración** → **
 | Campo | Qué es | Por defecto |
 |---|---|---|
 | Concello | El de la previsión y los avisos | El del punto |
-| Estación meteorológica | Opcional. De dónde salen los datos medidos. Cada estación mide cosas distintas: la lista indica si no mide viento o presión, o si no envía datos ahora | La más cercana |
+| Estación meteorológica | Opcional. De dónde salen los datos medidos. Cada estación mide cosas distintas: la lista indica si no mide viento o presión, si no envía datos ahora o si es de un colaborador | La más cercana |
 | Usar la estación para el tiempo actual | Si la entidad del tiempo usa lo medido en la estación (ver [el tiempo](#el-tiempo)) | Sí |
 | Cámara | Opcional. Una cámara de MeteoGalicia, con su distancia | La de la estación, si tiene; si no, ninguna |
 
@@ -108,6 +108,8 @@ Estación meteorológica
 ```
 
 La más cercana sigue siendo la propuesta: suele parecerse más en temperatura y lluvia. Si quieres también el viento y la presión, elige otra; o quédate con ella: la entidad del tiempo tomará viento y presión de MeteoSIX, si tienes clave. Las marcas salen de la última lectura de cada estación: una que tenga ese día el anemómetro averiado saldrá «sin viento».
+
+«Colaboradora» indica que la estación no es de la red de MeteoGalicia, sino de un colaborador, aunque sus datos los publica MeteoGalicia. Funciona igual que las demás; si prefieres una de MeteoGalicia, elige otra de la lista.
 
 Para añadir más ubicaciones o cambiar una, entra en la integración y usa **Añadir ubicación** o **Cambiar ubicación** (con los mismos dos pasos; si no cambias de concello, se respeta lo que tenías elegido). Las opciones del radar están en **Configurar** y la clave de MeteoSIX en **Reconfigurar**: resumen en [todas las opciones](#todas-las-opciones).
 

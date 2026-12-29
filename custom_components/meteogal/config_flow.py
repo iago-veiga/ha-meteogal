@@ -98,6 +98,7 @@ METEOSIX_KEY_URL = "https://www.meteogalicia.gal/web/modelos-numericos/meteosix"
 _GAP_TEXTS: Final = {
     "gl": {
         "without": "sen {what}",
+        "partner": "colaboradora",
         NO_DATA: "sen datos agora",
         NO_WIND: "vento",
         NO_PRESSURE: "presión",
@@ -111,6 +112,7 @@ _GAP_TEXTS: Final = {
     },
     "es": {
         "without": "sin {what}",
+        "partner": "colaboradora",
         NO_DATA: "sin datos ahora",
         NO_WIND: "viento",
         NO_PRESSURE: "presión",
@@ -124,6 +126,7 @@ _GAP_TEXTS: Final = {
     },
     "en": {
         "without": "no {what}",
+        "partner": "partner station",
         NO_DATA: "no data now",
         NO_WIND: "wind",
         NO_PRESSURE: "pressure",
@@ -305,7 +308,8 @@ def _toponym(candidate: Candidate, concello_id: int | None) -> str:
 def station_options(
     hass: HomeAssistant, candidate: Candidate
 ) -> list[SelectOptionDict]:
-    """Estaciones de la más cercana a la más lejana, con lo que le falta a cada una."""
+    """Estaciones de la más cercana a la más lejana, con lo que le falta a cada una
+    y si es de un colaborador y no de MeteoGalicia."""
     texts = _GAP_TEXTS[_language(hass)]
     stations = []
     for station, concello_id, distance in candidate.stations:
@@ -313,12 +317,11 @@ def station_options(
             f"{station.name} ({_toponym(candidate, concello_id)}) · "
             f"{_km(hass, distance)} km"
         )
-        gap = _gap_text(texts, candidate.gaps.get(station.id, frozenset()))
-        stations.append(
-            SelectOptionDict(
-                value=str(station.id), label=f"{label} · {gap}" if gap else label
-            )
-        )
+        if station.partner:
+            label += f" · {texts['partner']}"
+        if gap := _gap_text(texts, candidate.gaps.get(station.id, frozenset())):
+            label += f" · {gap}"
+        stations.append(SelectOptionDict(value=str(station.id), label=label))
     return stations
 
 

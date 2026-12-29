@@ -561,6 +561,32 @@ async def test_station_gaps_and_note(hass: HomeAssistant) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("language", "partner"),
+    [("es", "colaboradora"), ("gl", "colaboradora"), ("en", "partner station")],
+)
+async def test_partner_station(
+    hass: HomeAssistant, aioclient_mock, language: str, partner: str
+) -> None:
+    """Una estación de la red de colaboradores (`rede`) lo dice en la lista, y se
+    sigue proponiendo si es la más cercana. Las de MeteoGalicia, sin marca."""
+    data = load("listaEstacionsMeteo.json")
+    for station in data["listaEstacionsMeteo"]:
+        station["rede"] = "COLAB" if station["idEstacion"] == 10157 else "METEO"
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATIONS, json=data)
+    mock_meteogalicia(aioclient_mock)
+    hass.config.language = language
+
+    result = await start(hass, TORRE)
+
+    assert suggested(result)["station_id"] == "10157"
+    marked = [label for label in station_options(result) if partner in label]
+    assert len(marked) == 1
+    assert marked[0].startswith("Coruña-Torre de Hércules (A Coruña) · 0")
+    assert f" km · {partner} · " in marked[0]
+
+
 async def test_station_note_in_english(hass: HomeAssistant) -> None:
     result = await start(hass, TORRE)
 

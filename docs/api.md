@@ -9,7 +9,7 @@ Base `https://servizos.meteogalicia.gal/mgrss`.
 | Método | Servicio | Devuelve |
 |---|---|---|
 | `get_concellos()` | `jsonConcellosNivelMax?dia=0` | Los 313 concellos (código INE y nombre). No lo usa la integración: los nombres salen del Nomenclátor |
-| `get_stations()` | `listaEstacionsMeteo` | 155 estaciones con coordenadas, altitud y concello |
+| `get_stations()` | `listaEstacionsMeteo` | Las estaciones (167, 12 de ellas de colaboradores) con coordenadas, altitud, concello y red |
 | `get_daily_forecast(id)` | `jsonPredConcellos` | Días 0–3: cielo, lluvia y viento por franja (mañana, tarde, noche), temperaturas, UV y nivel de aviso |
 | `get_hourly_forecast(id)` | `jsonPredHorariaConcellos` | Horas desde las 00:00 de hoy: cielo, viento y temperatura |
 | `get_medium_term_forecast(id)` | `jsonPredMedioPrazo?dia=-1` | Días 4–7 u 8: 3 cielos con probabilidad, viento, máximas y mínimas con márgenes |

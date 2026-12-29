@@ -14,6 +14,8 @@ Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y m
 - **Categorías en el manifiesto.** MeteoGal declara sus categorías (previsión, avisos públicos y calidad del aire) y que funciona por la nube, los campos nuevos del manifiesto de Home Assistant.
 - **Documentación de avisos:** tabla de tipos con su código y nombre de MeteoGalicia, y qué hace `meteogal.get_warnings` si el sensor no está disponible.
 
+- **Estaciones colaboradoras.** Al elegir estación, la lista marca como «colaboradora» las que no son de la red de MeteoGalicia. Se siguen ofreciendo igual.
+
 ### Correcciones
 
 - **Sensores de la estación que no aparecían.** Los sensores de una estación (meteorológica o de calidad del aire) se creaban solo con lo que traía la primera lectura. Si en ese momento un contaminante estaba en mantenimiento (pasa a menudo con PM2,5, PM10 y ozono), su sensor no aparecía hasta reiniciar Home Assistant con la estación ya bien. Ahora el sensor existe siempre que la estación mida ese contaminante, en «desconocido» mientras está en mantenimiento, y los que aparezcan más tarde se añaden sin reiniciar.
