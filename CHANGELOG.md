@@ -2,7 +2,7 @@
 
 Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y mes de publicación (`2026.10.0` es la primera de octubre de 2026). Cada versión está en la página de [versiones](https://github.com/iago-veiga/ha-meteogal/releases).
 
-## Sin publicar
+## 2027.1.0
 
 ### Novedades
 
@@ -13,7 +13,6 @@ Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y m
 
 - **Categorías en el manifiesto.** MeteoGal declara sus categorías (previsión, avisos públicos y calidad del aire) y que funciona por la nube, los campos nuevos del manifiesto de Home Assistant.
 - **Documentación de avisos:** tabla de tipos con su código y nombre de MeteoGalicia, y qué hace `meteogal.get_warnings` si el sensor no está disponible.
-
 - **Estaciones colaboradoras.** Al elegir estación, la lista marca como «colaboradora» las que no son de la red de MeteoGalicia. Se siguen ofreciendo igual.
 
 ### Correcciones
