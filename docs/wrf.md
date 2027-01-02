@@ -58,4 +58,4 @@ Son 13 días de otoño en 6 estaciones; MeteoSIX se consultó en el centro del c
 
 ## Probabilidad de lluvia por horas (en prueba)
 
-La integración no la da todavía. `scripts/measure_rain_probability.py` guarda a diario el WRF por conjuntos (`wrf_ens_2d_04km`, 21 previsiones de la misma pasada) y la lluvia medida por las estaciones, y comprueba si la proporción de previsiones con lluvia sirve como probabilidad. MeteoGalicia solo conserva las tres últimas pasadas.
+La integración no la da todavía. Se está midiendo, fuera de este repositorio, si la proporción de previsiones con lluvia del WRF por conjuntos (`wrf_ens_2d_04km`, 21 previsiones de la misma pasada) sirve como probabilidad, comparándola con la lluvia medida por las estaciones. MeteoGalicia solo conserva las tres últimas pasadas.
