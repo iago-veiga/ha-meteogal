@@ -79,7 +79,9 @@ async def dap(
     return arrays
 
 
-async def save_runs(session: aiohttp.ClientSession, folder: Path) -> None:
+async def save_runs(session: aiohttp.ClientSession, folder: Path) -> bool:
+    """Guarda las pasadas que falten. Devuelve si están todas."""
+    complete = True
     async with session.get(CATALOG, timeout=TIMEOUT) as response:
         response.raise_for_status()
         catalog = await response.text()
@@ -108,9 +110,12 @@ async def save_runs(session: aiohttp.ClientSession, folder: Path) -> None:
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             # Puede estar a medio publicar: mañana se vuelve a intentar.
             print(f"  {run}: no se pudo guardar ({err!r})")
+            complete = False
             continue
-        if not np.isfinite(rain).all() or rain.min() < -0.01 or rain.max() > 500:
+        # Restar acumulados deja restos de redondeo de hasta -0,1 mm: son «seco».
+        if not np.isfinite(rain).all() or rain.min() < -0.5 or rain.max() > 500:
             print(f"  {run}: valores imposibles, no se guarda")
+            complete = False
             continue
         partial = target.with_suffix(".tmp.npz")
         np.savez_compressed(
@@ -118,6 +123,7 @@ async def save_runs(session: aiohttp.ClientSession, folder: Path) -> None:
         )
         partial.rename(target)
         print(f"  {run}: guardada, {target.stat().st_size / 1e6:.1f} MB")
+    return complete
 
 
 async def grid_shape(session: aiohttp.ClientSession, path: str) -> tuple[int, int]:
@@ -132,7 +138,7 @@ async def grid_shape(session: aiohttp.ClientSession, path: str) -> tuple[int, in
     return int(match[3]), int(match[4])
 
 
-async def save_rain(session: aiohttp.ClientSession, folder: Path) -> None:
+async def save_rain(session: aiohttp.ClientSession, folder: Path) -> bool:
     """Lluvia de cada hora (la hora es la del final) de los días UTC completos."""
     params = {"numHoras": "72", "idParam": RAIN}
     async with session.get(HOURLY, params=params, timeout=TIMEOUT) as response:
@@ -163,6 +169,7 @@ async def save_rain(session: aiohttp.ClientSession, folder: Path) -> None:
             writer.writerow(["idEstacion", "utc", "mm"])
             writer.writerows(sorted(rows))
         print(f"Lluvia del {day}: {len(rows)} horas de {len({r[0] for r in rows})}")
+    return True
 
 
 async def save(folder: Path) -> None:
@@ -175,8 +182,17 @@ async def save(folder: Path) -> None:
                 writer = csv.writer(file)
                 writer.writerow(["id", "lat", "lon"])
                 writer.writerows((s.id, s.latitude, s.longitude) for s in found)
-        await save_rain(session, folder)
-        await save_runs(session, folder)
+        # Cada cosa por su lado: si falla la lluvia, no se pierden las pasadas, que
+        # MeteoGalicia borra a los tres días (pasó del 31-12-2026 al 2-1-2027).
+        failed = False
+        for job in (save_runs, save_rain):
+            try:
+                failed |= not await job(session, folder)
+            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+                print(f"{job.__name__}: {err!r}")
+                failed = True
+    if failed:
+        sys.exit("Algo no se pudo guardar: repetir más tarde.")
 
 
 def pairs(folder: Path, shift: int = 0) -> dict[str, np.ndarray]:
