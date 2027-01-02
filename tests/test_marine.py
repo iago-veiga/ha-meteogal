@@ -11,6 +11,7 @@ from typing import Any
 
 import aiohttp
 from homeassistant.config_entries import SOURCE_USER, ConfigSubentryData
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
@@ -32,7 +33,7 @@ from custom_components.meteogal.warnings import (
     marine_warnings,
 )
 
-from .api.conftest import FIXTURES, SANTIAGO, WARNING_TEXTS, mock_meteogalicia
+from .api.conftest import DAILY, FIXTURES, SANTIAGO, WARNING_TEXTS, mock_meteogalicia
 
 A_CORUNA = 15030
 COSTA_DA_MORTE = 401
@@ -280,6 +281,44 @@ async def entry_with(hass: HomeAssistant, aioclient_mock, concello: int, title: 
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+async def test_zone_works_if_the_only_location_fails(
+    hass: HomeAssistant, aioclient_mock
+) -> None:
+    """Los avisos de mar no dependen de la previsión de ninguna ubicación."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="MeteoGal",
+        data={},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type="location",
+                title="Santiago de Compostela",
+                data={
+                    "latitude": 42.8805,
+                    "longitude": -8.5456,
+                    "concello_id": SANTIAGO,
+                    "station_id": None,
+                },
+                unique_id=None,
+            ),
+            ConfigSubentryData(
+                subentry_type="marine_zone",
+                title="Costa da Morte (mar)",
+                data={"zone_id": COSTA_DA_MORTE},
+                unique_id=str(COSTA_DA_MORTE),
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
+    aioclient_mock.get(DAILY, params={"idConc": SANTIAGO}, status=503)
+    mock_meteogalicia(aioclient_mock)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(LEVEL).state != STATE_UNAVAILABLE
+    assert hass.states.get(SANTIAGO_LEVEL).state == STATE_UNAVAILABLE
 
 
 async def add_zone(hass: HomeAssistant, entry: MockConfigEntry) -> dict[str, Any]:

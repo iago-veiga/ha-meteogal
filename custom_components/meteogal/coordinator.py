@@ -81,6 +81,8 @@ _LOGGER = logging.getLogger(__name__)
 # MeteoGalicia actualiza la previsión unas pocas veces al día y la observación
 # cada hora: 30 minutos es suficiente y respetuoso con su servicio.
 UPDATE_INTERVAL = timedelta(minutes=30)
+# Mientras una ubicación no tenga ningún dato (falló al arrancar), antes.
+FIRST_DATA_INTERVAL = timedelta(minutes=5)
 
 # El modelo de 1 km de MeteoSIX sale una vez al día (hacia las 09:30) y los de 4 km
 # y más, dos: cada hora es de sobra.
@@ -143,14 +145,19 @@ class LocationCoordinator(TimestampDataUpdateCoordinator[LocationData]):
             self._client.get_warning_texts(self._locale),
             return_exceptions=True,
         )
-        # Sin previsión diaria u horaria no hay nada que mostrar.
-        if isinstance(daily, BaseException):
-            raise self._failed(daily) from daily
-        if isinstance(hourly, BaseException):
-            raise self._failed(hourly) from hourly
-
-        # Lo demás es complemento: si falla, se sigue con lo último bueno.
         previous = self.data
+        # Sin previsión diaria no hay nada que mostrar.
+        if isinstance(daily, BaseException):
+            if not previous:
+                self.update_interval = FIRST_DATA_INTERVAL
+            raise self._failed(daily) from daily
+        self.update_interval = UPDATE_INTERVAL
+
+        # Lo demás es complemento: si falla, se sigue con lo último bueno. También la
+        # previsión horaria: a veces MeteoGalicia la da vacía para un concello.
+        if isinstance(hourly, BaseException):
+            self._keep(hourly, "previsión horaria")
+            hourly = previous.hourly if previous else []
         if isinstance(medium_term, BaseException):
             self._keep(medium_term, "medio plazo")
             medium_term = previous.medium_term if previous else []

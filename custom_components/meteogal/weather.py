@@ -169,7 +169,10 @@ class MeteoGalWeather(SingleCoordinatorWeatherEntity[LocationCoordinator]):
             (
                 h
                 for h in reversed(self._data.hourly)
-                if h.time.astimezone(UTC) <= now.astimezone(UTC)
+                # De la última hora: si la previsión se ha quedado vieja, no vale.
+                if timedelta(0)
+                <= now.astimezone(UTC) - h.time.astimezone(UTC)
+                < ONE_HOUR
             ),
             None,
         )
@@ -276,13 +279,17 @@ class MeteoGalWeather(SingleCoordinatorWeatherEntity[LocationCoordinator]):
         return meteosix.cloud_coverage if meteosix else None
 
     @callback
-    def _async_forecast_daily(self) -> list[Forecast]:
+    def _async_forecast_daily(self) -> list[Forecast] | None:
+        if not self.coordinator.data:
+            return None  # la ubicación aún no ha tenido ninguna descarga buena
         return daily_forecast(
             self._data, dt_util.now(), self._meteosix_hours, self._wrf_hours
         )
 
     @callback
-    def _async_forecast_hourly(self) -> list[Forecast]:
+    def _async_forecast_hourly(self) -> list[Forecast] | None:
+        if not self.coordinator.data:
+            return None
         return hourly_forecast(
             self._data, dt_util.now(), self._meteosix_hours, self._wrf_hours
         )

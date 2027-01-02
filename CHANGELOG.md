@@ -18,6 +18,8 @@ Todos los cambios importantes de MeteoGal. Las versiones se numeran por año y m
 ### Correcciones
 
 - **Sensores de la estación que no aparecían.** Los sensores de una estación (meteorológica o de calidad del aire) se creaban solo con lo que traía la primera lectura. Si en ese momento un contaminante estaba en mantenimiento (pasa a menudo con PM2,5, PM10 y ozono), su sensor no aparecía hasta reiniciar Home Assistant con la estación ya bien. Ahora el sensor existe siempre que la estación mida ese contaminante, en «desconocido» mientras está en mantenimiento, y los que aparezcan más tarde se añaden sin reiniciar.
+- **Un fallo en una ubicación ya no deja sin nada a las demás.** Si al arrancar Home Assistant MeteoGalicia no daba la previsión de una ubicación, no cargaba ninguna, avisos incluidos. Ahora solo queda «No disponible» esa, y se reintenta cada 5 minutos hasta tener datos.
+- **La previsión horaria puede faltar.** A veces MeteoGalicia la da vacía para un concello, y eso dejaba la ubicación entera «No disponible». Ahora se sigue con la última buena o, si no hay, sin previsión por horas, y lo demás (previsión diaria, avisos) funciona.
 
 ## 2026.12.0
 
