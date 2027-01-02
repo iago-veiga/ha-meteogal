@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_KEY, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
@@ -90,8 +91,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoGalConfigEntry) -> 
     coordinators: dict[str, LocationCoordinator] = {}
     for subentry in locations:
         coordinator = LocationCoordinator(hass, entry, subentry, client)
-        await coordinator.async_config_entry_first_refresh()
+        await coordinator.async_refresh()
         coordinators[subentry.subentry_id] = coordinator
+    # Una ubicación sin datos no deja sin nada a las demás ni a las zonas marítimas:
+    # queda no disponible y se reintenta sola. Si no hay nada más, reintenta HA.
+    has_marine = any(
+        subentry.subentry_type == SUBENTRY_MARINE
+        for subentry in entry.subentries.values()
+    )
+    failed = [c for c in coordinators.values() if not c.last_update_success]
+    if failed and len(failed) == len(coordinators) and not has_marine:
+        raise ConfigEntryNotReady from failed[0].last_exception
 
     meteosix = None
     if (api_key := entry.data.get(CONF_API_KEY)) and locations:

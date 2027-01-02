@@ -490,7 +490,7 @@ MeteoGal consulta a MeteoGalicia cada cierto tiempo; no hay nada que configurar.
 
 | Fuente | Cada cuánto | Qué trae | Si falla |
 |---|---|---|---|
-| Previsión, observación y avisos del concello | 30 minutos | Previsión diaria y por horas, estado actual del concello, avisos | La entidad del tiempo queda «No disponible» hasta que responda. Si fallan solo los avisos, la observación o el medio plazo, se mantiene lo último bueno |
+| Previsión, observación y avisos del concello | 30 minutos | Previsión diaria y por horas, estado actual del concello, avisos | La entidad del tiempo queda «No disponible» hasta que responda. Si fallan solo los avisos, la observación, el medio plazo o la previsión por horas, se mantiene lo último bueno |
 | Estación | 10 minutos (publica cada 10, con ~5 de retraso) | Lectura de 10 minutos y datos de hoy | Sus sensores quedan «No disponible»; el tiempo actual usa MeteoSIX o la observación del concello |
 | MeteoSIX (con clave) | 1 hora (el modelo sale una o dos veces al día) | Previsión por horas de todas las ubicaciones, en una petición | Se sigue con los datos públicos |
 | Modelo WRF (racha y respaldo) | Mira el catálogo cada hora; hay dos pasadas al día (00 y 12 UTC) y solo descarga si hay una nueva | Racha, viento, humedad y presión de las próximas ~84 horas en tu punto | Se sigue con la última pasada; sin ninguna, la racha queda vacía y el resto como sin el modelo |
@@ -500,7 +500,7 @@ MeteoGal consulta a MeteoGalicia cada cierto tiempo; no hay nada que configurar.
 | Calidad del aire: estaciones | 30 minutos (publican cada hora) | Índice de todas las estaciones y medidas de las elegidas | El nivel sale de la predicción del concello; los contaminantes quedan «No disponible» |
 | Calidad del aire: modelo y predicción | 1 hora (el modelo sale una vez al día; solo se descarga si hay pasada nueva) | Nivel de cada hora en tu punto y de cada día en tu concello | Se sigue con lo último bueno |
 
-Los avisos cambian de estado justo al empezar o acabar, sin esperar a la siguiente consulta. Al arrancar Home Assistant, si MeteoGalicia no responde, Home Assistant reintenta la configuración él solo.
+Los avisos cambian de estado justo al empezar o acabar, sin esperar a la siguiente consulta. Al arrancar Home Assistant, si MeteoGalicia no da la previsión de una ubicación, esa queda «No disponible» y se reintenta cada 5 minutos; las demás y las zonas marítimas funcionan. Si no hay ninguna otra cosa que mostrar, Home Assistant reintenta la configuración él solo.
 
 ## Privacidad
 
@@ -543,7 +543,7 @@ La clave de MeteoSIX se guarda en la configuración de Home Assistant, como cual
 | La calidad del aire no cambia en todo el día | Sin estación de aire, el nivel sale de la predicción del concello, que es el máximo de hoy | Elige una [estación de aire](#calidad-del-aire) si hay una cerca |
 | La racha de la previsión no coincide con la de mi estación | La previsión sale de un modelo de 4 km; la estación mide un punto concreto | Normal: el error medio es de ~8 km/h. La racha **actual** sí es la de tu estación |
 | El radar sale con rayas | Esa zona está a más de 100 km del radar y ve peor la lluvia | Es una [limitación](#limitaciones): no significa que no llueva |
-| La entidad del tiempo está «No disponible» | MeteoGalicia no responde | Nada: se reintenta cada 30 minutos |
+| La entidad del tiempo está «No disponible» | MeteoGalicia no responde | Nada: se reintenta cada 30 minutos (cada 5 si aún no ha tenido datos desde el arranque) |
 | No tengo sensores de PM2,5, ozono… | Solo existen con una estación de calidad del aire, y por defecto solo se propone si hay una a menos de 10 km | Reconfigura la ubicación y elige una. Si está lejos o es de tráfico, desmarca **Usar la estación para la calidad del aire actual** |
 
 Para ver qué pasa por dentro, activa el registro de depuración: Ajustes → Dispositivos y servicios → **MeteoGal** → menú ⋮ → **Habilitar el registro de depuración**. Al desactivarlo, Home Assistant te descarga el registro.

@@ -7,11 +7,14 @@ from typing import Any
 import aiohttp
 from homeassistant.components.weather import DOMAIN as WEATHER_DOMAIN
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentryData
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.meteogal.api import MeteoSixHour
 from custom_components.meteogal.api.client import (
@@ -26,6 +29,7 @@ from custom_components.meteogal.weather import daily_forecast, hourly_forecast
 
 from .api.conftest import (
     DAILY,
+    HOURLY,
     METEOSIX_DOWN_KEY,
     METEOSIX_KEY,
     OBSERVATION,
@@ -192,6 +196,105 @@ async def test_forecast_unavailable_retries_setup(
     # El motivo, traducido (exception-translations).
     assert entry.reason is not None
     assert entry.reason.startswith("Could not update the forecast for Santiago de")
+
+
+async def test_empty_hourly_forecast_is_not_a_failure(
+    hass: HomeAssistant, entry, aioclient_mock
+) -> None:
+    """Respuesta real de Pedrafita (27045) el 2027-01-02: sin previsión horaria."""
+    aioclient_mock.get(HOURLY, params={"idConc": SANTIAGO}, json={"predHoraria": None})
+    mock_meteogalicia(aioclient_mock)
+    await setup(hass, entry)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(ENTITY_ID).state == "cloudy"  # de la observación
+    assert await forecasts(hass, "daily")
+    level = hass.states.get("sensor.santiago_de_compostela_warning_level")
+    assert level.state != STATE_UNAVAILABLE
+
+
+async def test_empty_hourly_forecast_keeps_previous(
+    hass: HomeAssistant, entry, aioclient_mock, freezer
+) -> None:
+    mock_meteogalicia(aioclient_mock)
+    await setup(hass, entry)
+    before = entry.runtime_data.locations[next(iter(entry.subentries))].data.hourly
+    assert before
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(HOURLY, params={"idConc": SANTIAGO}, json={"predHoraria": None})
+    aioclient_mock.get(
+        OBSERVATION,
+        params={"idConcello": SANTIAGO},
+        json={"listaObservacionConcellos": []},
+    )
+    mock_meteogalicia(aioclient_mock)
+    coordinator = entry.runtime_data.locations[next(iter(entry.subentries))]
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert coordinator.data.hourly == before
+    assert hass.states.get(ENTITY_ID).state == "sunny"  # de las 11:00
+
+    # Ya sin horas de ahora: no se toma la última como si fuera la actual.
+    freezer.move_to("2026-10-10T11:00:00+02:00")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(ENTITY_ID).state == STATE_UNKNOWN
+
+
+async def test_failed_location_does_not_block_the_others(
+    hass: HomeAssistant, aioclient_mock, freezer, hass_ws_client
+) -> None:
+    """Una ubicación que falla al arrancar queda no disponible y vuelve sola."""
+    other = 27045
+    data = {"latitude": 42.8805, "longitude": -8.5456, "station_id": None}
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="MeteoGal",
+        data={},
+        subentries_data=[
+            ConfigSubentryData(
+                subentry_type="location",
+                title=title,
+                data={**data, "concello_id": concello},
+                unique_id=None,
+            )
+            for title, concello in (
+                ("Pedrafita", other),
+                ("Santiago de Compostela", SANTIAGO),
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    aioclient_mock.get(DAILY, params={"idConc": other}, status=503)
+    mock_meteogalicia(aioclient_mock, other)
+    mock_meteogalicia(aioclient_mock)
+    await setup(hass, entry)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(ENTITY_ID).state == "cloudy"
+    assert hass.states.get("weather.pedrafita").state == STATE_UNAVAILABLE
+    assert hass.states.get("sensor.pedrafita_warning_level").state == STATE_UNAVAILABLE
+    # Una tarjeta suscrita a la que no tiene datos no da error.
+    client = await hass_ws_client(hass)
+    for kind in ("daily", "hourly"):
+        await client.send_json_auto_id(
+            {
+                "type": "weather/subscribe_forecast",
+                "forecast_type": kind,
+                "entity_id": "weather.pedrafita",
+            }
+        )
+        assert (await client.receive_json())["success"]
+        assert (await client.receive_json())["event"]["forecast"] is None
+
+    aioclient_mock.clear_requests()
+    mock_meteogalicia(aioclient_mock, other)
+    mock_meteogalicia(aioclient_mock)
+    freezer.tick(timedelta(minutes=5, seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("weather.pedrafita").state == "cloudy"
 
 
 async def test_unavailable_after_failed_update(
